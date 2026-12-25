@@ -8,9 +8,11 @@
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/mods.css?v=20261225">
+  <link rel="stylesheet" href="assets/css/mods.css?v=20261226">
   <script src="assets/js/main.js" defer></script>
-  <script src="assets/js/sites.js?v=20261225" defer></script>
+  <script src="assets/js/sites.js?v=20261226" defer></script>
+  <script src="assets/js/cloud-config.js?v=20261226" defer></script>
+  <script src="assets/js/auth.js?v=20261226" defer></script>
 </head>
 <body>
 
@@ -30,6 +32,10 @@
         <a href="index.html#services">栏目</a>
         <a href="index.html#contact">联系</a>
       </nav>
+
+      <div class="auth-bar" id="authBar">
+        <button class="auth-btn" type="button" data-action="login">登录 / 注册</button>
+      </div>
 
       <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav">
         <span></span>
@@ -601,6 +607,12 @@
             </div>
           </article>
 
+          <button class="site-card-soon site-add-card" id="addSiteCard" type="button">
+            <span class="soon-plus" aria-hidden="true">+</span>
+            <h3>收录更多</h3>
+            <p id="addSiteHint">登录后即可提交你常用的 MOD 站点，审核通过后会显示在这里。</p>
+          </button>
+
         </div>
 
         <div class="sites-empty" id="sitesEmpty" hidden>
@@ -619,6 +631,116 @@
     </section>
 
   </main>
+
+  <!-- ===== 登录 / 注册弹窗 ===== -->
+  <div class="modal" id="authModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">账号</p>
+      <h2 id="authModalTitle">登录游戏百科</h2>
+      <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+        <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-auth-tab="login">登录</button>
+        <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-tab="register">注册</button>
+      </div>
+      <p class="form-error" id="authError" role="alert" hidden></p>
+
+      <form class="form" id="loginForm" novalidate>
+        <label class="field">
+          <span class="field-label">用户名</span>
+          <input class="field-input" name="username" type="text" autocomplete="username" maxlength="20" placeholder="输入用户名" required>
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input class="field-input" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="输入密码" required>
+        </label>
+        <p class="field-hint">站长账号登录后，页头会多出「审核」入口。</p>
+        <button class="btn form-submit" type="submit">登录</button>
+      </form>
+
+      <form class="form" id="registerForm" novalidate hidden>
+        <label class="field">
+          <span class="field-label">用户名</span>
+          <input class="field-input" name="username" type="text" autocomplete="username" maxlength="20" placeholder="3–20 位字母、数字或下划线" required>
+        </label>
+        <label class="field">
+          <span class="field-label">显示昵称</span>
+          <input class="field-input" name="displayName" type="text" autocomplete="nickname" maxlength="20" placeholder="展示给其他玩家的名字" required>
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input class="field-input" name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="至少 6 位" required>
+        </label>
+        <button class="btn form-submit" type="submit">注册并登录</button>
+      </form>
+
+      <p class="modal-tip">注册后可以提交新的 MOD 站点；投稿需要管理员审核通过才会公开展示。请勿提交违法、侵权或含恶意软件的站点。</p>
+    </div>
+  </div>
+
+  <!-- ===== 提交站点弹窗 ===== -->
+  <div class="modal" id="submitModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">收录更多</p>
+      <h2 id="submitModalTitle">提交一个 MOD 站点</h2>
+      <p class="modal-lead">填好站点信息提交，站长审核通过后会出现在列表里；不通过则不会展示。图标会自动取目标网站的原版图标。</p>
+      <p class="form-error" id="submitError" role="alert" hidden></p>
+
+      <form class="form" id="submitForm" novalidate>
+        <div class="form-row">
+          <label class="field">
+            <span class="field-label">站点名称 <em>*</em></span>
+            <input class="field-input" name="siteName" type="text" maxlength="30" placeholder="例如：骑砍中文站" required>
+          </label>
+          <label class="field">
+            <span class="field-label">站点分类 <em>*</em></span>
+            <select class="field-input" name="category" required>
+              <option value="general">综合站（通用 MOD 站）</option>
+              <option value="mc">我的世界</option>
+              <option value="game">单游戏专区</option>
+              <option value="tool">工具与整合</option>
+              <option value="cn">中文站</option>
+              <option value="adult">成人向（18+）</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">站点网址 <em>*</em></span>
+          <input class="field-input" name="siteUrl" type="url" maxlength="300" placeholder="https://example.com/" required>
+        </label>
+        <label class="field">
+          <span class="field-label">站点简介 <em>*</em><span class="field-count" id="descCount">0 / 300</span></span>
+          <textarea class="field-input field-textarea" name="description" rows="4" maxlength="300" placeholder="一两句话说明它擅长什么、怎么用、要注意什么（8–300 字）" required></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">标签（可选，最多 4 个，用逗号分隔）</span>
+          <input class="field-input" name="tags" type="text" maxlength="80" placeholder="例如：综合站, 需注册, 整合包">
+        </label>
+        <button class="btn form-submit" type="submit">提交审核</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 站长审核弹窗 ===== -->
+  <div class="modal" id="reviewModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-lg" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <div class="review-head">
+        <div>
+          <p class="eyebrow">站长审核</p>
+          <h2 id="reviewModalTitle">社区投稿审核</h2>
+        </div>
+        <button class="auth-btn" id="reviewRefresh" type="button">刷新</button>
+      </div>
+      <p class="review-summary" id="reviewSummary" role="status" aria-live="polite">正在读取…</p>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">

@@ -2,16 +2,19 @@
 
 纯静态站点（HTML + CSS + JS），零依赖、无需构建，部署在 GitHub Pages。
 
-- 线上地址：<https://qixuesuwangui.dpdns.org/>
-- 仓库：`panqianxi520/panqianxi520`，分支 `main`，根目录直接发布
-- 改完推送到 `main`，约 1 分钟后自动生效
+- 线上地址：<https://qixuesuwangui.dpdns.org/>（GitHub Pages）
+- 仓库：`panqianxi520/panqianxi520`，分支 `main`，根目录直接发布；改完推送到 `main`，约 1 分钟后生效
+- 账号 / 投稿 / 审核依赖 **WorkBuddy 云服务**（`wbapp_uL47VLdzdxPnIZ15SZ18q3`）：
+  - WorkBuddy 托管副本：<https://game-wiki-51349.app.workbuddy.host/?sharecode=G76B3RLCWD>（发布管理在 WorkBuddy 的「设置—数据管理—应用」）
+  - 该副本同时承载 `cloud-bridge.html`，供自定义域名跨域调用云数据库函数（见下文「跨域通信桥」）
 
 ## 目录结构
 
 ```
 .
 ├── index.html                 首页（首页 / mod与修改器 / 词条 / 栏目 / 联系）
-├── mods.html                  MOD 站点集合页（18 个站点 + 搜索 + 分类筛选）
+├── mods.html                  MOD 站点集合页（18 个站点 + 搜索 + 分类筛选 + 登录/投稿/审核弹窗）
+├── cloud-bridge.html          云服务通信桥（自包含：内联 SDK 与公开配置，只响应白名单来源）
 ├── 404.html                   404 页（样式内联，任意路径都正常显示）
 ├── CNAME                      GitHub Pages 自定义域名：qixuesuwangui.dpdns.org
 ├── _headers                   响应头（Cloudflare Pages 用；GitHub Pages 忽略）
@@ -22,10 +25,14 @@
 └── assets
     ├── css
     │   ├── style.css          全站样式，配色变量在文件顶部 :root
-    │   └── mods.css           mods.html 专用样式（搜索、筛选、站点卡片）
+    │   └── mods.css           mods.html 专用样式（搜索、筛选、站点卡片、账号与弹窗）
     ├── js
     │   ├── main.js            公共交互（进度条 / 菜单 / reveal / 回顶 / 年份）
-    │   └── sites.js           mods.html 搜索 + 分类筛选
+    │   ├── sites.js           mods.html 搜索 + 分类筛选；refresh() 供动态卡片重建索引
+    │   ├── cloud-config.js    云服务公开配置（endpoint / publishableKey / bridgeSharecode）
+    │   └── auth.js            账号、投稿、审核逻辑（经云数据库 RPC）
+    ├── vendor
+    │   └── workbuddy-cloud-sdk.global.js   官方云服务 SDK（IIFE 构建的本地副本）
     └── img/sites/             各站点原版图标（本地化，文件名 = 卡片 slug）
 ```
 
@@ -35,6 +42,48 @@
 - 分类按钮：全部 / 综合站 / 我的世界 / 单游戏专区 / 工具与整合 / 中文站 / 成人向。
 - 地址栏可带参数分享结果：`mods.html?q=我的世界&cat=mc`。
 - 无结果时显示空状态与「清空搜索与筛选」按钮；按 Esc 也可清空搜索。
+
+## 账号、投稿与审核（云服务）
+
+### 规则
+
+- 任何访客都能看站点列表；**注册 / 登录后**即可点击列表末尾的「收录更多」卡片提交新的 MOD 站点。
+- 新提交状态为 `pending`（待审核）：不会公开显示，也不会被搜索到。
+- 站长管理员登录后，页头出现「**审核**」按钮（带待审核数量角标）：弹窗里逐条「通过 / 不通过」。
+  - 通过 → `approved`，立即作为「社区收录」卡片出现在列表里（可被搜索、按分类筛选）。
+  - 不通过 → `rejected`，不显示。
+- 站长账号：用户名 `QiXueSuWanGui`，昵称「祈雪诉晚归」，密码由站长本人保管，**不要写进仓库**。
+
+### 数据结构（WorkBuddy 云数据库 · PostgreSQL）
+
+| 对象 | 说明 |
+|---|---|
+| `app_users` | 用户：`username`（唯一，忽略大小写）、`display_name`、`password_hash`（pgcrypto bcrypt）、`role`（`user` / `admin`） |
+| `app_sessions` | 会话：`token_hash`（只存 SHA-256）、`user_id`、`expires_at`（30 天） |
+| `site_submissions` | 投稿：`name`、`url`、`domain`（去 www、小写，pending/approved 期间唯一）、`description`、`category`、`tags[]`、`status`、`submitted_by`、`reviewed_by`、`reviewed_at` |
+| RPC | `api_register` `api_login` `api_logout` `api_me` `api_list_sites` `api_submit_site` `api_admin_list` `api_admin_review` |
+
+- 三张表全部开启 RLS，且**不向 `anon` / `authenticated` 授予任何表权限**；浏览器无法直接读写表，只能调用受控的 `SECURITY DEFINER` 函数。
+- 审核权限在服务端校验：`api_admin_*` 内部校验会话对应的 `role = 'admin'`，普通用户调用返回 `forbidden`。
+- 密码只在数据库内做 bcrypt 校验；浏览器只保存登录后签发的 64 位随机会话令牌（localStorage）。
+- 站长账号初始化方式：在云数据库执行 `INSERT INTO app_users(username, display_name, password_hash, role) VALUES ('QiXueSuWanGui', '祈雪诉晚归', crypt('你的密码', gen_salt('bf', 10)), 'admin')`。
+
+### 前端
+
+- `assets/js/auth.js`：页头账号区、登录/注册弹窗、投稿弹窗、审核弹窗；社区收录卡片加入网格后调用 `window.GameWikiSites.refresh()`，让搜索与分类把新卡片一起算进去。
+- 社区收录卡片的图标：先请求 `https://<域名>/favicon.ico`（原站原图），失败改用 `favicon.im`，都失败回退到首字母色块。
+- 静态列表（18 个站点）不变；社区投稿动态追加在列表末尾、「收录更多」卡片之前。
+
+### 跨域通信桥（为什么需要）
+
+WorkBuddy 云服务只允许 **已发布域名** 和 `localhost` 作为请求来源（`Origin`），`qixuesuwangui.dpdns.org` 直接请求会被 403 拒绝。因此：
+
+- 在 `localhost` 本地调试：`auth.js` 直接用 SDK 调云数据库（允许）。
+- 在 `qixuesuwangui.dpdns.org`：页面嵌入一个不可见的 iframe，加载 `https://game-wiki-51349.app.workbuddy.host/cloud-bridge.html?sharecode=...`，由它（Origin 为已发布域名）代替调 RPC，结果经 `postMessage` 返回；`cloud-bridge.html` 只响应白名单里的 `qixuesuwangui.dpdns.org` 来源。
+- `cloud-bridge.html` 是自包含的（内联 SDK + 公开配置），不依赖任何额外资源，也不在 iframe 里使用 Cookie。
+
+> 重新发布 WorkBuddy 副本后，如果分享链接里的 `sharecode` 变了，要同步更新 `assets/js/cloud-config.js` 的 `bridgeSharecode` 并推送到 GitHub。
+> 改动 `cloud-config.js` 后，需要重新生成 `cloud-bridge.html`（保持两处配置一致）并重新发布 WorkBuddy 副本。
 
 ## 新增一个 MOD 站点（照着做即可）
 

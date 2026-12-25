@@ -2,6 +2,7 @@
    sites.js — MOD 站点集合页：搜索 + 分类筛选
    依赖：mods.html 里的 #siteGrid / #siteSearch / .filter-chip 等
    支持地址栏参数：mods.html?q=我的世界&cat=mc  （便于分享筛选结果）
+   对外接口：window.GameWikiSites.refresh()  —— 动态卡片（社区收录）加入后重建索引
    ========================================================================== */
 (function () {
   'use strict';
@@ -9,16 +10,12 @@
   var grid = document.getElementById('siteGrid');
   if (!grid) return;
 
-  var cards = Array.prototype.slice.call(grid.querySelectorAll('.site-card'));
-  var total = cards.length;
-  if (!total) return;
-
-  var form = document.getElementById('siteSearchForm');
   var input = document.getElementById('siteSearch');
   var clearBtn = document.getElementById('siteClear');
   var countEl = document.getElementById('siteCount');
   var emptyEl = document.getElementById('sitesEmpty');
   var resetBtn = document.getElementById('sitesReset');
+  var addCard = document.getElementById('addSiteCard');
   var chips = Array.prototype.slice.call(document.querySelectorAll('.filter-chip'));
 
   /* 分类代码 → 显示名称（用于让“综合站”“我的世界”这类词也能搜到） */
@@ -37,24 +34,30 @@
     if (f) validFilters[f] = true;
   });
 
-  /* ---------- 预处理：每张卡片的分类与检索文本 ---------- */
-  cards.forEach(function (card, index) {
-    var cats = (card.getAttribute('data-cats') || '').split(/\s+/).filter(Boolean);
-    card._cats = cats;
-    card._index = index;
-
-    var catText = cats.map(function (c) { return CAT_NAMES[c] || ''; }).join(' ');
-    var raw = [
-      card.textContent || '',
-      card.getAttribute('data-keywords') || '',
-      catText
-    ].join(' ');
-
-    card._text = raw.toLowerCase().replace(/\s+/g, ' ').trim();
-  });
-
-  /* ---------- 状态 ---------- */
+  var cards = [];
+  var total = 0;
   var activeFilter = 'all';
+
+  /* ---------- 收集卡片并重建检索文本（初始 + 动态新增后都要跑） ---------- */
+  function collectCards() {
+    cards = Array.prototype.slice.call(grid.querySelectorAll('.site-card'));
+    total = cards.length;
+
+    cards.forEach(function (card, index) {
+      var cats = (card.getAttribute('data-cats') || '').split(/\s+/).filter(Boolean);
+      card._cats = cats;
+      card._index = index;
+
+      var catText = cats.map(function (c) { return CAT_NAMES[c] || ''; }).join(' ');
+      var raw = [
+        card.textContent || '',
+        card.getAttribute('data-keywords') || '',
+        catText
+      ].join(' ');
+
+      card._text = raw.toLowerCase().replace(/\s+/g, ' ').trim();
+    });
+  }
 
   function readParams() {
     var q = '';
@@ -114,6 +117,9 @@
       }
     });
 
+    /* “收录更多”入口不进搜索结果：搜索/筛选时收起，默认展示 */
+    if (addCard) addCard.hidden = !!q || activeFilter !== 'all';
+
     if (clearBtn) clearBtn.hidden = !q;
 
     if (countEl) {
@@ -160,6 +166,7 @@
     });
   }
 
+  var form = document.getElementById('siteSearchForm');
   if (form) {
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -186,8 +193,17 @@
   }
 
   /* ---------- 初始化：读取地址栏参数 ---------- */
+  collectCards();
   var init = readParams();
   if (input) input.value = init.q;
   setFilter(init.cat);
   apply();
+
+  /* ---------- 供动态卡片（社区收录）调用 ---------- */
+  window.GameWikiSites = {
+    refresh: function () {
+      collectCards();
+      apply();
+    }
+  };
 })();
