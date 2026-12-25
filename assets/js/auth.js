@@ -9,8 +9,10 @@
 
   var cfg = window.GAME_WIKI_CLOUD_CONFIG;
   if (!cfg) return;
-  /* 本文件同时供 mods.html 与 community.html 使用；站点页专属的投稿/审核/我的投稿只在存在站点列表时启用 */
+  /* 本文件同时供 mods.html、trainers.html 与 community.html 使用；站点页专属的投稿/审核/我的投稿只在存在站点列表时启用 */
   var hasSiteUI = !!document.getElementById('siteGrid');
+  var board = document.body.getAttribute('data-board') || 'mods';
+  var BOARD_LABEL = { mods: 'MOD 站', trainers: '修改器工具' };
 
   var TOKEN_KEY = 'gw_auth_token_v1';
   var SDK_URLS = [
@@ -427,12 +429,13 @@
   function updateAddCard() {
     var hint = document.getElementById('addSiteHint');
     if (!hint) return;
+    var kind = board === 'trainers' ? '修改器工具' : 'MOD 站点';
     if (!state.user) {
-      hint.textContent = '登录后即可提交你常用的 MOD 站点，审核通过后会显示在这里。';
+      hint.textContent = '登录后即可提交你常用的' + kind + '，审核通过后会显示在这里。';
     } else if (state.user.role === 'admin') {
-      hint.textContent = '点这里也可以提交站点；提交后在「审核」里点通过即可显示。';
+      hint.textContent = '点这里也可以提交' + kind + '；提交后在「审核」里点通过即可显示。';
     } else {
-      hint.textContent = '点这里提交你常用的 MOD 站点，管理员审核通过后会显示在列表里。';
+      hint.textContent = '点这里提交你常用的' + kind + '，管理员审核通过后会显示在列表里。';
     }
   }
 
@@ -682,11 +685,11 @@
   var sitesLoadSeq = 0;
   function loadApprovedSites() {
     var seq = ++sitesLoadSeq;
-    return rpc('api_list_sites', {}).then(function (res) {
+    return rpc('api_list_sites_board', { p_board: board }).then(function (res) {
       if (seq !== sitesLoadSeq) return;
       if (Array.isArray(res)) renderApprovedSites(res);
     }).catch(function (err) {
-      console.warn('[cloud] api_list_sites failed:', err && err.message);
+      console.warn('[cloud] api_list_sites_board failed:', err && err.message);
     });
   }
 
@@ -929,7 +932,8 @@
       p_desc: desc,
       p_category: cat,
       p_tags: tags,
-      p_icon: iconState.mode === 'custom' ? iconState.dataUrl : null
+      p_icon: iconState.mode === 'custom' ? iconState.dataUrl : null,
+      p_board: board
     }).then(function (res) {
       if (res && res.ok) {
         form.reset();
@@ -1025,6 +1029,11 @@
       st.textContent = REVIEW_PILL_LABEL[status] || '';
       top.appendChild(h);
       top.appendChild(st);
+      if (item.board && BOARD_LABEL[item.board]) {
+        var bc = el('span', 'board-chip');
+        bc.textContent = BOARD_LABEL[item.board];
+        top.appendChild(bc);
+      }
 
       var meta = el('p', 'review-meta');
       var link = el('a');
@@ -1273,6 +1282,11 @@
       h.textContent = String(item.name || '');
       top.appendChild(h);
       top.appendChild(statusPill(status));
+      if (item.board && BOARD_LABEL[item.board]) {
+        var bc = el('span', 'board-chip');
+        bc.textContent = BOARD_LABEL[item.board];
+        top.appendChild(bc);
+      }
 
       var meta = el('p', 'review-meta');
       var link = el('a');

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>修改器工具 · 游戏百科</title>
+  <meta name="description" content="游戏百科修改器工具集合页：收录常用游戏修改器、训练器与 Cheat Engine 脚本站，支持搜索、分类筛选与用户登录投稿审核。">
+  <meta name="theme-color" content="#FFC0CB">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/mods.css?v=20261231">
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/sites.js?v=20261226" defer></script>
+  <script src="assets/js/cloud-config.js?v=20261226" defer></script>
+  <script src="assets/js/auth.js?v=20261231" defer></script>
+</head>
+<body data-board="trainers">
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        游戏百科
+      </a>
+
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="index.html#mods">mod与修改器</a>
+        <a href="community.html">社区</a>
+        <a class="is-active" href="trainers.html">修改器工具</a>
+        <a href="index.html#works">词条</a>
+        <a href="index.html#services">栏目</a>
+        <a href="index.html#contact">联系</a>
+      </nav>
+
+      <div class="auth-bar" id="authBar">
+        <button class="auth-btn" type="button" data-action="login">登录 / 注册</button>
+      </div>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="hero page-hero">
+      <div class="wrap">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">修改器工具</p>
+          <h1>好用的修改器工具，<br><span class="mark">都收在这里</span></h1>
+          <p class="lead">
+            已收录 7 个常用的游戏修改器、训练器与 Cheat Engine 脚本站，每个都写明它擅长什么、怎么用、有哪些注意事项。
+            和 MOD 站点集合页一样，登录后可以投稿新工具，站长审核通过后才展示。
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="#sites">开始查找</a>
+            <a class="btn btn-ghost" href="index.html#mods">← 返回 mod与修改器</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section sites-section" id="sites">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <p class="eyebrow">站点集合</p>
+          <h2>收录的修改器工具站点</h2>
+        </div>
+
+        <div class="site-notice reveal" role="note">
+          <span class="site-notice-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2.5L5 13.4h5.6L10 21.5l8-10.9h-5.6L13 2.5z"/>
+            </svg>
+          </span>
+          <p><strong>加速提示：</strong>国外站点首次打开可能偏慢，建议使用加速器提升使用体验；中文站可直接访问。</p>
+        </div>
+
+        <div class="site-tools reveal">
+          <form class="site-search" id="siteSearchForm" role="search">
+            <svg class="site-search-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="M20 20l-4.2-4.2"/>
+            </svg>
+            <input id="siteSearch" type="search" placeholder="搜索站点、游戏或关键词，如：我的世界 / 模拟人生 / 整合包" aria-label="搜索 MOD 站点" autocomplete="off" spellcheck="false">
+            <button class="search-clear" id="siteClear" type="button" aria-label="清空搜索" hidden>×</button>
+          </form>
+          <p class="site-count" id="siteCount" role="status" aria-live="polite">共 18 个站点</p>
+        </div>
+
+        <div class="site-filters reveal" role="group" aria-label="按分类筛选">
+          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="filter-chip" type="button" data-filter="general" aria-pressed="false">综合站</button>
+          <button class="filter-chip" type="button" data-filter="mc" aria-pressed="false">我的世界</button>
+          <button class="filter-chip" type="button" data-filter="game" aria-pressed="false">单游戏专区</button>
+          <button class="filter-chip" type="button" data-filter="tool" aria-pressed="false">工具与整合</button>
+          <button class="filter-chip" type="button" data-filter="cn" aria-pressed="false">中文站</button>
+          <button class="filter-chip" type="button" data-filter="adult" aria-pressed="false">成人向</button>
+        </div>
+
+        <div class="site-grid" id="siteGrid">
+
+          <article class="site-card reveal" data-cats="general cn tool" data-keywords="game cheats manager dyang886 修改器合集 单机游戏 内置菜单 github 大佬集合 中文 国内 工具集合 免费">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/trainers/gcm.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">G</span>
+              </span>
+              <div class="site-title">
+                <h3>Game-Cheats-Manager <span class="site-alias">大佬集合的修改器</span></h3>
+                <p class="site-url">github.com/dyang886/Game-Cheats-Manager</p>
+              </div>
+              <span class="site-no" aria-hidden="true">01</span>
+            </div>
+            <p class="site-desc">
+              国内大佬整理的 GitHub 开源修改器索引仓库，按游戏汇总单机修改器与内置菜单的下载入口，附说明与更新记录，适合一次找齐多款游戏的修改器。仓库本身不直接运行程序，需按条目链接自行下载，注意版本匹配与安全扫描。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>中文站</li>
+              <li>开源仓库</li>
+              <li>单机修改器</li>
+              <li>持续更新</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://github.com/dyang886/Game-Cheats-Manager" target="_blank" rel="noopener noreferrer">访问 Game-Cheats-Manager ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="general tool" data-keywords="fling trainer 修改器 训练器 pc 单机 付费 免费 cheats 国外 工具">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/trainers/flingtrainer.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">F</span>
+              </span>
+              <div class="site-title">
+                <h3>FLiNG Trainer <span class="site-alias">PC 游戏训练器</span></h3>
+                <p class="site-url">flingtrainer.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">02</span>
+            </div>
+            <p class="site-desc">
+              老牌 PC 单机游戏训练器站，覆盖数千款游戏，提供独立 trainer 程序与版本更新记录。免费版功能有限，会员可解锁完整功能；下载前确认游戏版本，杀软可能误报需自行判断。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>综合站</li>
+              <li>训练器</li>
+              <li>免费 / 会员</li>
+              <li>注意版本匹配</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://flingtrainer.com/" target="_blank" rel="noopener noreferrer">访问 FLiNG Trainer ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="general cn tool" data-keywords="小幸修改器 xiaoxingjie 小幸软件工作室 中文 单机 修改器 内置菜单 国内 工具">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/trainers/xiaoxingjie.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">小</span>
+              </span>
+              <div class="site-title">
+                <h3>小幸修改器 <span class="site-alias">小幸软件工作室</span></h3>
+                <p class="site-url">www.xiaoxingjie.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">03</span>
+            </div>
+            <p class="site-desc">
+              小幸软件工作室的中文修改器站，提供大量 PC 单机修改器、内置菜单与游戏工具，更新勤、中文说明齐全。下载入口较多，注意看清版本与广告链接，优先使用站内标注的官方包。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>中文站</li>
+              <li>单机修改器</li>
+              <li>内置菜单</li>
+              <li>更新较快</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.xiaoxingjie.com/" target="_blank" rel="noopener noreferrer">访问小幸修改器 ↗</a>
+              <span class="site-note">中文站 · 若偏慢建议使用加速器</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="tool" data-keywords="the cheat script cheat engine ce 脚本 ct表 表 trainer 国外 单机 需配合">
+            <div class="site-head">
+              <span class="site-logo is-small" aria-hidden="true">
+                <img src="assets/img/trainers/thecheatscript.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">T</span>
+              </span>
+              <div class="site-title">
+                <h3>The Cheat Script <span class="site-alias">Cheat Engine 脚本站</span></h3>
+                <p class="site-url">www.thecheatscript.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">04</span>
+            </div>
+            <p class="site-desc">
+              专门发布 Cheat Engine 脚本（.CT 表）的英文博客站，按游戏列出对应版本的表与用法说明，更新频繁。需先安装 Cheat Engine，再导入对应 .CT 表；表与游戏版本要匹配。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>需配合 Cheat Engine</li>
+              <li>CT 表 / 脚本</li>
+              <li>更新频繁</li>
+              <li>英文站</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.thecheatscript.com/" target="_blank" rel="noopener noreferrer">访问 The Cheat Script ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="tool general" data-keywords="wand 游戏工具 交互式地图 攻略 自定义工具 免费 pc 中文 辅助">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/trainers/wand.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">W</span>
+              </span>
+              <div class="site-title">
+                <h3>Wand <span class="site-alias">让游戏有如神助</span></h3>
+                <p class="site-url">wand.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">05</span>
+            </div>
+            <p class="site-desc">
+              面向 PC 游戏的免费辅助工具站，提供数千款游戏的交互式地图、攻略与自定义工具，主打“让游戏有如神助”。更偏工具与攻略集合，不是单纯的训练器，适合找地图与收集辅助。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>工具集合</li>
+              <li>交互地图</li>
+              <li>免费</li>
+              <li>中文页</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://wand.com/" target="_blank" rel="noopener noreferrer">访问 Wand ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="general tool" data-keywords="cheat evolution trainer app pc 游戏修改器 免费 国外 工具 训练器">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/trainers/cheatevolution.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">C</span>
+              </span>
+              <div class="site-title">
+                <h3>Cheat Evolution <span class="site-alias">PC 训练器 App</span></h3>
+                <p class="site-url">cheatevolution.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">06</span>
+            </div>
+            <p class="site-desc">
+              提供免费 PC 游戏训练器与配套 Cheat Evolution App，可按游戏搜索并安装 trainer，也附带攻略与版本修正。多为单机使用，注意游戏版本兼容与杀软误报。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>综合站</li>
+              <li>免费训练器</li>
+              <li>需配套 App</li>
+              <li>注意版本匹配</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://cheatevolution.com/" target="_blank" rel="noopener noreferrer">访问 Cheat Evolution ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="tool" data-keywords="fearless revolution fearless cheat engine ce 脚本 ct表 论坛 国外 单机 需配合">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/trainers/fearlessrevolution.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">F</span>
+              </span>
+              <div class="site-title">
+                <h3>FearLess Cheat Engine <span class="site-alias">CE 脚本社区</span></h3>
+                <p class="site-url">fearlessrevolution.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">07</span>
+            </div>
+            <p class="site-desc">
+              知名的 Cheat Engine 脚本与 .CT 表社区论坛，由多位作者发布各游戏的表与脚本，可按游戏和版本检索，常附带详细用法说明。需配合 Cheat Engine 使用，按游戏版本挑选。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>需配合 Cheat Engine</li>
+              <li>CT 表 / 脚本</li>
+              <li>社区论坛</li>
+              <li>多作者</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://fearlessrevolution.com/" target="_blank" rel="noopener noreferrer">访问 FearLess CE ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <button class="site-card-soon site-add-card" id="addSiteCard" type="button">
+            <span class="soon-plus" aria-hidden="true">+</span>
+            <h3>收录更多</h3>
+            <p id="addSiteHint">登录后即可提交你常用的修改器工具，审核通过后会显示在这里。</p>
+          </button>
+
+        </div>
+
+        <div class="sites-empty" id="sitesEmpty" hidden>
+          <div class="sites-empty-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="M20 20l-4.2-4.2"/>
+              <path d="M8.4 11h5.2"/>
+            </svg>
+          </div>
+          <h3>没有找到匹配的站点</h3>
+          <p>换个关键词试试，比如“我的世界”“整合包”“模拟人生”，或者清空筛选查看全部。</p>
+          <button class="btn" id="sitesReset" type="button">清空搜索与筛选</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== 登录 / 注册弹窗 ===== -->
+  <div class="modal" id="authModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">账号</p>
+      <h2 id="authModalTitle">登录游戏百科</h2>
+      <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+        <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-auth-tab="login">登录</button>
+        <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-tab="register">注册</button>
+      </div>
+      <p class="form-error" id="authError" role="alert" hidden></p>
+
+      <form class="form" id="loginForm" novalidate>
+        <label class="field">
+          <span class="field-label">用户名</span>
+          <input class="field-input" name="username" type="text" autocomplete="username" maxlength="20" placeholder="输入用户名" required>
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input class="field-input" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="输入密码" required>
+        </label>
+        <p class="field-hint">站长账号登录后，页头会多出「审核」入口。</p>
+        <button class="btn form-submit" type="submit">登录</button>
+      </form>
+
+      <form class="form" id="registerForm" novalidate hidden>
+        <label class="field">
+          <span class="field-label">用户名</span>
+          <input class="field-input" name="username" type="text" autocomplete="username" maxlength="20" placeholder="3–20 位字母、数字或下划线" required>
+        </label>
+        <label class="field">
+          <span class="field-label">显示昵称</span>
+          <input class="field-input" name="displayName" type="text" autocomplete="nickname" maxlength="16" placeholder="中文 / 字母 / 数字，1–16 位" required>
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input class="field-input" name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="至少 6 位" required>
+        </label>
+        <button class="btn form-submit" type="submit">注册并登录</button>
+      </form>
+
+      <p class="modal-tip">注册后可以提交新的 MOD 站点；投稿需要管理员审核通过才会公开展示。请勿提交违法、侵权或含恶意软件的站点。</p>
+    </div>
+  </div>
+
+  <!-- ===== 提交站点弹窗 ===== -->
+  <div class="modal" id="submitModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">收录更多</p>
+      <h2 id="submitModalTitle">提交一个修改器工具站点</h2>
+      <p class="modal-lead">填好工具站点信息提交，站长审核通过后会出现在列表里；不通过则不会展示。图标会自动取目标网站的原版图标，也可上传自己的图标。</p>
+      <p class="form-error" id="submitError" role="alert" hidden></p>
+
+      <form class="form" id="submitForm" novalidate>
+        <div class="form-row">
+          <label class="field">
+            <span class="field-label">站点名称 <em>*</em></span>
+            <input class="field-input" name="siteName" type="text" maxlength="30" placeholder="例如：FLiNG Trainer" required>
+          </label>
+          <label class="field">
+            <span class="field-label">站点分类 <em>*</em></span>
+            <select class="field-input" name="category" required>
+              <option value="general">综合站（通用 MOD 站）</option>
+              <option value="mc">我的世界</option>
+              <option value="game">单游戏专区</option>
+              <option value="tool">工具与整合</option>
+              <option value="cn">中文站</option>
+              <option value="adult">成人向（18+）</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">站点网址 <em>*</em></span>
+          <input class="field-input" name="siteUrl" type="url" maxlength="300" placeholder="https://example.com/" required>
+        </label>
+        <div class="icon-picker">
+          <span class="icon-preview" id="iconPreview" aria-hidden="true">
+            <img id="iconPreviewImg" alt="" width="56" height="56" hidden>
+            <span class="icon-preview-fallback" id="iconPreviewFallback">?</span>
+          </span>
+          <div class="icon-picker-body">
+            <p class="field-label">站点图标</p>
+            <p class="icon-picker-status" id="iconStatus" role="status" aria-live="polite">填入站点网址后，会自动获取原站图标并显示在这里。</p>
+            <div class="icon-picker-actions">
+              <button class="mini-btn" type="button" id="iconPickBtn">上传自己的图标</button>
+              <button class="mini-btn mini-btn-ghost" type="button" id="iconClearBtn" hidden>恢复自动获取</button>
+              <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/x-icon,image/vnd.microsoft.icon" hidden>
+            </div>
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-label">站点简介 <em>*</em><span class="field-count" id="descCount">0 / 300</span></span>
+          <textarea class="field-input field-textarea" name="description" rows="4" maxlength="300" placeholder="一两句话说明它擅长什么、怎么用、要注意什么（8–300 字）" required></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">标签（可选，最多 4 个，用逗号分隔）</span>
+          <input class="field-input" name="tags" type="text" maxlength="80" placeholder="例如：综合站, 需注册, 整合包">
+        </label>
+        <button class="btn form-submit" type="submit">提交审核</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 站长审核弹窗 ===== -->
+  <div class="modal" id="reviewModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-lg" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <div class="review-head">
+        <div>
+          <p class="eyebrow">站长审核</p>
+          <h2 id="reviewModalTitle">社区投稿审核</h2>
+        </div>
+        <button class="auth-btn" id="reviewRefresh" type="button">刷新</button>
+      </div>
+      <div class="review-tabs" role="tablist" aria-label="按审核状态筛选">
+        <button class="review-tab is-active" type="button" role="tab" aria-selected="true" data-review-status="pending">待审核</button>
+        <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="appealed">申诉复审</button>
+        <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="approved">已通过</button>
+        <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="rejected">未通过</button>
+      </div>
+      <p class="review-summary" id="reviewSummary" role="status" aria-live="polite">正在读取…</p>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- ===== 我的投稿 / 申诉弹窗 ===== -->
+  <div class="modal" id="mySubsModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-md" role="dialog" aria-modal="true" aria-labelledby="mySubsTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <div class="review-head">
+        <div>
+          <p class="eyebrow">我的投稿</p>
+          <h2 id="mySubsTitle">投稿记录与申诉</h2>
+        </div>
+        <button class="auth-btn" id="mySubsRefresh" type="button">刷新</button>
+      </div>
+      <p class="review-summary" id="mySubsSummary" role="status" aria-live="polite">正在读取…</p>
+      <div class="review-list" id="mySubsList"></div>
+      <p class="modal-tip">投稿被「未通过」后可以在这里写申诉理由，站长会在「申诉复审」里重新决定是否通过；每条投稿最多申诉 3 次。</p>
+    </div>
+  </div>
+
+  <!-- ===== 个人资料弹窗 ===== -->
+  <div class="modal" id="profileModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">个人资料</p>
+      <h2 id="profileModalTitle">我的资料</h2>
+      <p class="form-error" id="profileError" role="alert" hidden></p>
+
+      <div class="profile-top">
+        <span class="profile-avatar" id="profileAvatarPreview" aria-hidden="true">
+          <img id="profileAvatarImg" alt="" hidden>
+          <span class="profile-avatar-fallback" id="profileAvatarFallback">?</span>
+        </span>
+        <div class="profile-avatar-side">
+          <p class="profile-username">用户名：<strong id="profileUsername">—</strong></p>
+          <div class="icon-picker-actions">
+            <button class="mini-btn" type="button" id="profileAvatarBtn">上传头像</button>
+            <button class="mini-btn mini-btn-ghost" type="button" id="profileAvatarClear" hidden>恢复默认</button>
+            <input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <p class="field-hint">支持 PNG / JPG / WebP，≤ 2MB，自动裁成 128px 方图。</p>
+        </div>
+      </div>
+
+      <form class="form" id="profileNameForm" novalidate>
+        <label class="field">
+          <span class="field-label">昵称</span>
+          <input class="field-input" name="displayName" id="profileDisplayName" type="text" maxlength="16" placeholder="中文 / 字母 / 数字，1–16 位" required>
+        </label>
+        <p class="field-hint" id="profileNameHint">昵称 15 天内只能修改一次，且不能包含特殊符号。</p>
+        <button class="btn form-submit" type="submit" id="profileNameSave">保存昵称</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 头像裁剪弹窗 ===== -->
+  <div class="modal" id="cropModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">个人资料</p>
+      <h2 id="cropModalTitle">裁剪头像</h2>
+      <p class="modal-lead">拖动图片调整位置，滑动缩放，选好尺寸后保存。</p>
+      <div class="crop-stage" id="cropStage">
+        <canvas id="cropCanvas" width="520" height="520"></canvas>
+      </div>
+      <p class="form-error" id="cropError" role="alert" hidden></p>
+      <div class="crop-controls">
+        <label class="field">
+          <span class="field-label">缩放 <span class="field-count" id="cropZoomVal">1.00×</span></span>
+          <input class="crop-range" id="cropZoom" type="range" min="1" max="3" step="0.02" value="1">
+        </label>
+        <label class="field">
+          <span class="field-label">头像尺寸</span>
+          <select class="field-input" id="cropSize">
+            <option value="96">96 × 96</option>
+            <option value="128" selected>128 × 128（推荐）</option>
+            <option value="160">160 × 160</option>
+            <option value="256">256 × 256</option>
+          </select>
+        </label>
+      </div>
+      <div class="crop-actions">
+        <button class="auth-btn auth-btn-ghost" type="button" id="cropCancel">取消</button>
+        <button class="btn" type="button" id="cropSave">保存头像</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© <span data-year>2026</span> 游戏百科 · 保留所有权利</p>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+</body>
+</html>
