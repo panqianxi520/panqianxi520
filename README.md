@@ -33,7 +33,8 @@
     │   ├── sites.js           mods.html 搜索 + 分类筛选；refresh() 供动态卡片重建索引
     │   ├── cloud-config.js    云服务公开配置（endpoint / publishableKey / bridgeSharecode）
     │   ├── auth.js            跨页账号核心：登录/注册、个人资料、红底角标、投稿/审核/申诉（mods.html 与 trainers.html）
-    │   └── community.js       community.html 帖子列表 / 发帖配图 / ⋯ 删除
+    │   ├── community.js       community.html 帖子列表 / 发帖配图 / ⋯ 删除
+    │   └── stats.js           首页实时统计（50ms 刷新数字与炫彩循环，后端低频同步）
     ├── vendor
     │   └── workbuddy-cloud-sdk.global.js   官方云服务 SDK（IIFE 构建的本地副本）
     ├── img/sites/             各 MOD 站点原版图标（本地化，文件名 = 卡片 slug）
@@ -66,6 +67,12 @@
 - 「社区」栏目位于导航「mod与修改器」之后（`community.html`）：登录用户可发帖（标题 2–60 字，正文 5–2000 字，每人每天最多 30 帖），**可附带一张图片**（PNG / JPG / WebP ≤5MB，前端自动缩至最长边 1200px 并压缩为 WebP/JPEG，≤430000 字符；帖子里点图片可看大图）；帖子右上角「⋯」里有「删除帖子」（点一次变「确认删除」防误触），作者可删自己的帖子，站长可删任意帖子。
 - 「修改器工具」栏目位于导航「社区」之后（`trainers.html`）：收录 7 个修改器、训练器与 CE 脚本站（Game-Cheats-Manager、FLiNG Trainer、小幸修改器、The Cheat Script、Wand、Cheat Evolution、FearLess Cheat Engine），**整套搜索、分类筛选、原站图标、自动获取/上传图标、登录投稿、站长审核/删除/申诉复审机制与 MOD 集合页完全共用**，通过 `site_submissions.board`（`mods` / `trainers`）区分两个板块；审核弹窗与「我的投稿」会显示板块标签，红底角标统计两个板块的待审与待复审总数。
 
+### 首页实时统计
+
+- 首页大 G 卡片右侧显示 **当前在线人数 / 历史累计访问次数 / 历史累计访问人数**，字体颜色整体炫彩循环（HSL 色相每 50ms 递进），数字与颜色**每 0.05 秒刷新一次**。
+- 为避免高频请求打爆后端，真实数据由云端每 2–5 秒同步一次（首次访问上报 + 每 5 秒在线心跳 + 每 2 秒拉取统计），50ms 定时器负责平滑逼近真实数值与炫彩渐变。
+- 访客用本地随机持久 ID（`localStorage.gw_visitor_id`）区分：30 秒内有心跳的独立访客计入“当前在线”；每次页面加载计 1 次访问；同 ID 只计 1 位累计访客。
+
 ### 数据结构（WorkBuddy 云数据库 · PostgreSQL）
 
 | 对象 | 说明 |
@@ -74,9 +81,12 @@
 | `app_sessions` | 会话：`token_hash`（只存 SHA-256）、`user_id`、`expires_at`（30 天） |
 | `site_submissions` | 投稿：`board`（`mods` / `trainers`）、`name`、`url`、`domain`（去 www、小写，pending/approved/appealed 期间唯一）、`description`、`category`、`tags[]`、`icon_data`（上传的自定义图标 data URL，可空）、`status`（pending/approved/rejected/appealed）、`appeal_reason`、`appeal_count`、`appealed_at`、`submitted_by`、`reviewed_by`、`reviewed_at` |
 | `community_posts` | 社区帖子：`user_id`、`title`、`content`、`image_data`（可选配图 data URL）、`created_at` |
-| RPC | `api_register` `api_login` `api_logout` `api_me` `api_update_profile` `api_update_avatar` `api_list_sites`（mods） `api_list_sites_board`（按板块） `api_submit_site`（8 参数带 `p_icon` 与 `p_board`；旧 7 / 6 参数重载保留兼容） `api_my_submissions` `api_appeal_submit` `api_admin_list`（支持 `appealed` / `all`，含 `board`） `api_admin_review`（待审核与申诉中都可审） `api_admin_delete` `api_list_posts` `api_create_post`（4 参数带 `p_image`；旧 3 参数重载保留兼容） `api_delete_post` |
+| `site_stats` | 站点累计统计（单行 id=1）：`total_views`、`total_visitors`、`updated_at` |
+| `site_visitors` | 独立访客去重：`visitor_id`、`first_seen`、`last_seen` |
+| `site_online` | 在线心跳：`visitor_id`、`last_seen`（30 秒内算在线） |
+| RPC | `api_register` `api_login` `api_logout` `api_me` `api_update_profile` `api_update_avatar` `api_get_stats` `api_track_visit` `api_heartbeat` `api_list_sites`（mods） `api_list_sites_board`（按板块） `api_submit_site`（8 参数带 `p_icon` 与 `p_board`；旧 7 / 6 参数重载保留兼容） `api_my_submissions` `api_appeal_submit` `api_admin_list`（支持 `appealed` / `all`，含 `board`） `api_admin_review`（待审核与申诉中都可审） `api_admin_delete` `api_list_posts` `api_create_post`（4 参数带 `p_image`；旧 3 参数重载保留兼容） `api_delete_post` |
 
-- 四张表全部开启 RLS，且**不向 `anon` / `authenticated` 授予任何表权限**；浏览器无法直接读写表，只能调用受控的 `SECURITY DEFINER` 函数。
+- 七张表全部开启 RLS，且**不向 `anon` / `authenticated` 授予任何表权限**；浏览器无法直接读写表，只能调用受控的 `SECURITY DEFINER` 函数。
 - 审核权限在服务端校验：`api_admin_*` 内部校验会话对应的 `role = 'admin'`，普通用户调用返回 `forbidden`。
 - 密码只在数据库内做 bcrypt 校验；浏览器只保存登录后签发的 64 位随机会话令牌（localStorage）。
 - 站长账号初始化方式：在云数据库执行 `INSERT INTO app_users(username, display_name, password_hash, role) VALUES ('你的站长用户名', '站长昵称', crypt('你的密码', gen_salt('bf', 10)), 'admin')`。站长账号与密码由站长本人保管，不要写进仓库或公开页面。
@@ -88,6 +98,7 @@
 - 头像上传与个人资料：上传文件后进入 `#cropModal`（canvas 拖动 + 缩放 + 96/128/160/256 输出尺寸），产出 PNG/WebP data URL 存 `avatar_data`；昵称改动写 `display_name_updated_at`，服务端拒绝 15 天内再次修改（`name_cooldown` 并返回 `next_change_at`），前端展示下次可修改时间并禁用输入。
 - 站点图标共用 `createLogoTile(name, domain, icon)`：有上传的 `icon_data` 直接显示；否则先请求 `https://<域名>/favicon.ico`（原站原图），失败改用 `favicon.im`，都失败回退到首字母色块。投稿弹窗里的自动预览走同一顺序。
 - 投稿图标上传：前端用 canvas 居中裁成 128×128 PNG（超过约 130KB 依次降级 WebP / 96 / 64），以 `data:image/*;base64` 存入 `icon_data`（服务端校验类型白名单与长度上限 160000）；公开卡片的 56px 图标块直接显示它。
+- `assets/js/stats.js`：首页统计面板；复用云桥传输，首次上报 `api_track_visit`、每 5 秒 `api_heartbeat`、每 2 秒 `api_get_stats`，`setInterval(..., 50)` 刷新数字与炫彩 HSL 颜色。
 - 列表请求带递增序号（`sitesLoadSeq` / `reviewLoadSeq` / `mySubsLoadSeq` / `pendingSeq`），快速切标签或连续操作时旧响应不会覆盖新列表。
 - 静态列表（18 个站点）不变；社区投稿动态追加在列表末尾、「收录更多」卡片之前。
 

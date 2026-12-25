@@ -1086,3 +1086,117 @@ button {
 .service:hover .service-more {
   transform: translateX(4px);
 }
+
+/* ---------- 17. 首页实时统计面板（大 G 右侧） ---------- */
+.hero-grid {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.78fr) minmax(0, 0.72fr);
+  gap: clamp(20px, 3vw, 42px);
+}
+
+.hero-art .art-frame {
+  max-width: 320px;
+}
+
+.hero-art .chip {
+  padding: 8px 12px;
+  font-size: 11.5px;
+}
+
+.hero-art .chip-1 {
+  left: -10px;
+}
+
+.hero-art .chip-2 {
+  right: -10px;
+  bottom: 17%;
+}
+
+.hero-art .chip-3 {
+  left: 6%;
+  bottom: -14px;
+}
+
+.hero-stats {
+  min-width: 0;
+  padding: 22px 20px;
+  border: 1px solid var(--pink-line);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-stats .eyebrow {
+  margin-bottom: 6px;
+}
+
+.hero-stats .stats-title {
+  margin: 0 0 10px;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 13px 0 12px;
+  border-top: 1px dashed var(--pink-line);
+}
+
+.stat-item:first-of-type {
+  border-top: 0;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: clamp(1.65rem, 2.6vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.stat-unit {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (min-width: 721px) and (max-width: 1040px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .hero-stats {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 0 18px;
+  }
+
+  .hero-stats .eyebrow,
+  .hero-stats .stats-title {
+    grid-column: 1 / -1;
+  }
+
+  .stat-item {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-stats {
+    padding: 18px 18px 10px;
+  }
+}

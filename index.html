@@ -7,8 +7,10 @@
   <meta name="description" content="游戏百科：收录游戏类型、玩法解析、入门攻略、术语科普与游戏推荐，把零散的经验整理成随时能查的条目。">
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/cloud-config.js?v=20261226" defer></script>
+  <script src="assets/js/stats.js?v=20261231" defer></script>
 </head>
 <body>
 
@@ -68,6 +70,26 @@
             <span class="chip chip-1">类型百科</span>
             <span class="chip chip-2">攻略 · 推荐 · 术语</span>
             <span class="chip chip-3">玩得明白，玩得开心</span>
+          </div>
+        </div>
+
+        <div class="hero-stats reveal" style="--d:.2s" id="heroStats" aria-label="站点实时统计">
+          <p class="eyebrow">站点数据</p>
+          <h2 class="stats-title">实时统计</h2>
+          <div class="stat-item">
+            <span class="stat-label">当前在线人数</span>
+            <strong class="stat-value" id="statOnline">0</strong>
+            <span class="stat-unit">人正在浏览</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">历史累计访问次数</span>
+            <strong class="stat-value" id="statViews">0</strong>
+            <span class="stat-unit">次访问</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">历史累计访问人数</span>
+            <strong class="stat-value" id="statVisitors">0</strong>
+            <span class="stat-unit">位独立访客</span>
           </div>
         </div>
       </div>
