@@ -1069,3 +1069,20 @@ button {
     align-items: flex-start;
   }
 }
+
+/* ---------- 16. 首页卡片链接（MOD 资源 → 站点集合页 mods.html） ---------- */
+.service-link {
+  display: block;
+  color: inherit;
+}
+
+.service-link .service-more {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--pink-deep);
+  transition: transform 0.25s var(--ease);
+}
+
+.service:hover .service-more {
+  transform: translateX(4px);
+}
