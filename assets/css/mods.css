@@ -1,0 +1,201 @@
+/* ==========================================================================
+   mods.html 专用样式 · MOD 站点集合页（配色沿用 style.css 的 :root 变量）
+   ========================================================================== */
+
+.hero.page-hero {
+  padding: calc(var(--header-h) + 60px) 0 36px;
+}
+
+.page-hero .hero-copy {
+  max-width: 780px;
+}
+
+.page-hero .lead {
+  max-width: 42em;
+}
+
+/* ---------- 站点集合卡片 ---------- */
+.site-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.site-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 26px 26px;
+  border: 1px solid var(--pink-line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+
+.site-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(242, 147, 168, 0.5);
+  box-shadow: var(--shadow-lg);
+}
+
+.site-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.site-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #FFFFFF;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 4px var(--pink-soft);
+}
+
+.site-title {
+  min-width: 0;
+}
+
+.site-title h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.site-alias {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.site-url {
+  margin-top: 2px;
+  color: var(--pink-deep);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+}
+
+.site-no {
+  flex: none;
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+
+.site-desc {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.site-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.site-tags li {
+  padding: 4px 12px;
+  border: 1px solid var(--pink-line);
+  border-radius: 999px;
+  background: var(--pink-mist);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.site-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ---------- 待补充的占位卡片 ---------- */
+.site-card-soon {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 240px;
+  border-style: dashed;
+  background: var(--pink-mist);
+  box-shadow: none;
+  text-align: center;
+}
+
+.site-card-soon:hover {
+  transform: none;
+  border-color: var(--pink-line);
+  box-shadow: none;
+}
+
+.soon-plus {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px dashed var(--pink-deep);
+  border-radius: 50%;
+  color: var(--pink-deep);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.site-card-soon h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.site-card-soon p {
+  max-width: 24em;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+@media (max-width: 760px) {
+  .site-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-card-soon {
+    min-height: 180px;
+  }
+}
