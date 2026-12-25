@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/mods.css?v=20261227">
+  <link rel="stylesheet" href="assets/css/mods.css?v=20261228">
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/sites.js?v=20261226" defer></script>
   <script src="assets/js/cloud-config.js?v=20261226" defer></script>
-  <script src="assets/js/auth.js?v=20261227" defer></script>
+  <script src="assets/js/auth.js?v=20261228" defer></script>
 </head>
 <body>
 
@@ -710,6 +710,21 @@
           <span class="field-label">站点网址 <em>*</em></span>
           <input class="field-input" name="siteUrl" type="url" maxlength="300" placeholder="https://example.com/" required>
         </label>
+        <div class="icon-picker">
+          <span class="icon-preview" id="iconPreview" aria-hidden="true">
+            <img id="iconPreviewImg" alt="" width="56" height="56" hidden>
+            <span class="icon-preview-fallback" id="iconPreviewFallback">?</span>
+          </span>
+          <div class="icon-picker-body">
+            <p class="field-label">站点图标</p>
+            <p class="icon-picker-status" id="iconStatus" role="status" aria-live="polite">填入站点网址后，会自动获取原站图标并显示在这里。</p>
+            <div class="icon-picker-actions">
+              <button class="mini-btn" type="button" id="iconPickBtn">上传自己的图标</button>
+              <button class="mini-btn mini-btn-ghost" type="button" id="iconClearBtn" hidden>恢复自动获取</button>
+              <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/x-icon,image/vnd.microsoft.icon" hidden>
+            </div>
+          </div>
+        </div>
         <label class="field">
           <span class="field-label">站点简介 <em>*</em><span class="field-count" id="descCount">0 / 300</span></span>
           <textarea class="field-input field-textarea" name="description" rows="4" maxlength="300" placeholder="一两句话说明它擅长什么、怎么用、要注意什么（8–300 字）" required></textarea>
@@ -737,11 +752,30 @@
       </div>
       <div class="review-tabs" role="tablist" aria-label="按审核状态筛选">
         <button class="review-tab is-active" type="button" role="tab" aria-selected="true" data-review-status="pending">待审核</button>
+        <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="appealed">申诉复审</button>
         <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="approved">已通过</button>
         <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="rejected">未通过</button>
       </div>
       <p class="review-summary" id="reviewSummary" role="status" aria-live="polite">正在读取…</p>
       <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- ===== 我的投稿 / 申诉弹窗 ===== -->
+  <div class="modal" id="mySubsModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-md" role="dialog" aria-modal="true" aria-labelledby="mySubsTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <div class="review-head">
+        <div>
+          <p class="eyebrow">我的投稿</p>
+          <h2 id="mySubsTitle">投稿记录与申诉</h2>
+        </div>
+        <button class="auth-btn" id="mySubsRefresh" type="button">刷新</button>
+      </div>
+      <p class="review-summary" id="mySubsSummary" role="status" aria-live="polite">正在读取…</p>
+      <div class="review-list" id="mySubsList"></div>
+      <p class="modal-tip">投稿被「未通过」后可以在这里写申诉理由，站长会在「申诉复审」里重新决定是否通过；每条投稿最多申诉 3 次。</p>
     </div>
   </div>
 

@@ -42,13 +42,17 @@
     too_many_pending: '你同时待审核的站点最多 10 个，等管理员处理后再提交',
     not_found_or_processed: '这条投稿已被处理或不存在',
     not_found: '这条投稿不存在或已被删除',
+    invalid_icon: '图标不符合要求，请换一张 PNG / JPG / WebP 图片',
+    invalid_reason: '申诉理由请填写 5–200 个字',
+    not_rejected: '只有「未通过」的投稿可以申诉',
+    appeal_limit: '这条投稿的申诉次数已用完（最多 3 次）',
     invalid_action: '无效的操作',
     invalid_status: '无效的筛选条件'
   };
 
   var cloud = null;
   var cloudLoading = null;
-  var state = { token: '', user: null, pending: null, reviewStatus: 'pending' };
+  var state = { token: '', user: null, pending: null, appealed: null, reviewStatus: 'pending', mySubs: [] };
 
   /* ---------- 小工具 ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -95,7 +99,7 @@
   }
 
   /* ---------- 弹窗 ---------- */
-  var MODAL_IDS = ['authModal', 'submitModal', 'reviewModal'];
+  var MODAL_IDS = ['authModal', 'submitModal', 'reviewModal', 'mySubsModal'];
   function openModal(id) {
     var m = document.getElementById(id);
     if (!m) return;
@@ -316,8 +320,11 @@
     state.token = '';
     state.user = null;
     state.pending = null;
+    state.appealed = null;
+    state.mySubs = [];
     writeToken('');
     closeModal('reviewModal');
+    closeModal('mySubsModal');
     updateAuthUI();
   }
 
@@ -343,6 +350,16 @@
         chip.appendChild(av);
         chip.appendChild(nm);
         bar.appendChild(chip);
+
+        var mine = el('button', 'auth-btn auth-btn-mine');
+        mine.type = 'button';
+        mine.setAttribute('data-action', 'mysubs');
+        mine.title = '我的投稿与申诉';
+        var mineLong = el('span', 'auth-hide-sm');
+        mineLong.textContent = '我的';
+        mine.appendChild(mineLong);
+        mine.appendChild(document.createTextNode('投稿'));
+        bar.appendChild(mine);
 
         if (state.user.role === 'admin') {
           var rb = el('button', 'auth-btn auth-btn-admin');
@@ -376,8 +393,10 @@
   function updateBadge() {
     var badge = document.getElementById('reviewBadge');
     if (!badge) return;
-    var n = state.pending;
-    if (typeof n === 'number' && n > 0) {
+    var pending = typeof state.pending === 'number' ? state.pending : 0;
+    var appealed = typeof state.appealed === 'number' ? state.appealed : 0;
+    var n = pending + appealed;
+    if (n > 0) {
       badge.textContent = n > 99 ? '99+' : String(n);
       badge.hidden = false;
     } else {
@@ -513,6 +532,46 @@
     }
   }
 
+  /* ---------- 站点图标块（卡片 / 审核 / 我的投稿共用） ----------
+     iconData 有值（用户上传的自定义图标 data URL）就直接用它；
+     否则先请求目标站自己的 favicon.ico，失败再走 favicon.im，最后回退首字母。 */
+  function createLogoTile(name, domain, iconData) {
+    var logo = el('span', 'site-logo');
+    logo.setAttribute('aria-hidden', 'true');
+
+    var img = el('img');
+    img.alt = '';
+    img.width = 56;
+    img.height = 56;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+
+    var fb = el('span', 'site-logo-fallback');
+    fb.textContent = firstChar(name);
+
+    if (iconData && /^data:image\/(png|jpeg|webp);base64,/i.test(iconData)) {
+      img.addEventListener('error', function () { logo.classList.add('is-fail'); });
+      img.src = iconData;
+    } else {
+      var logoSrcs = [
+        'https://' + domain + '/favicon.ico',
+        'https://favicon.im/' + encodeURIComponent(domain) + '?larger=true'
+      ];
+      var logoTry = 0;
+      img.addEventListener('error', function () {
+        logoTry += 1;
+        if (logoTry < logoSrcs.length) img.src = logoSrcs[logoTry];
+        else logo.classList.add('is-fail');
+      });
+      img.src = logoSrcs[0];
+    }
+
+    logo.appendChild(img);
+    logo.appendChild(fb);
+    return logo;
+  }
+
   /* ---------- 站点列表（已通过审核的社区投稿） ---------- */
   function buildSiteCard(item) {
     if (!item || !item.name) return null;
@@ -531,31 +590,7 @@
     card.setAttribute('data-keywords', [name, domain, CAT_LABEL[cat] || '', '社区收录 审核通过', by].concat(tags).join(' '));
 
     var head = el('div', 'site-head');
-    var logo = el('span', 'site-logo');
-    logo.setAttribute('aria-hidden', 'true');
-    var img = el('img');
-    img.alt = '';
-    img.width = 56;
-    img.height = 56;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.referrerPolicy = 'no-referrer';
-    /* 优先直接取目标网站自己的 favicon.ico；失败再走 favicon.im 取原站图标 */
-    var logoSrcs = [
-      'https://' + domain + '/favicon.ico',
-      'https://favicon.im/' + encodeURIComponent(domain) + '?larger=true'
-    ];
-    var logoTry = 0;
-    img.addEventListener('error', function () {
-      logoTry += 1;
-      if (logoTry < logoSrcs.length) img.src = logoSrcs[logoTry];
-      else logo.classList.add('is-fail');
-    });
-    img.src = logoSrcs[0];
-    var fb = el('span', 'site-logo-fallback');
-    fb.textContent = firstChar(name);
-    logo.appendChild(img);
-    logo.appendChild(fb);
+    var logo = createLogoTile(name, domain, item.icon);
 
     var titleBox = el('div', 'site-title');
     var h3 = el('h3');
@@ -621,8 +656,11 @@
     }
   }
 
+  var sitesLoadSeq = 0;
   function loadApprovedSites() {
+    var seq = ++sitesLoadSeq;
     return rpc('api_list_sites', {}).then(function (res) {
+      if (seq !== sitesLoadSeq) return;
       if (Array.isArray(res)) renderApprovedSites(res);
     }).catch(function (err) {
       console.warn('[cloud] api_list_sites failed:', err && err.message);
@@ -638,11 +676,199 @@
     counter.textContent = v.length + ' / 300';
   }
 
+  /* ---------- 投稿图标：自动获取原站图标 + 上传自定义图标 ---------- */
+  var ICON_MAX_DATA_URL = 130000;
+  var iconState = { mode: 'auto', dataUrl: '', autoSrc: '', domain: '', status: 'idle', seq: 0 };
+
+  function parseSiteDomain(raw) {
+    var s = (raw || '').trim();
+    if (!/^https?:\/\//i.test(s)) return '';
+    try {
+      var u = new URL(s);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      var h = u.hostname.toLowerCase();
+      if (!h || !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(h)) return '';
+      if (/^[0-9.]+$/.test(h)) return '';
+      var dom = h.replace(/^www\./, '');
+      if (dom === 'qixuesuwangui.dpdns.org' || dom === 'panqianxi520.github.io') return '';
+      return dom;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function iconStatusText() {
+    if (iconState.mode === 'custom') return '已使用你上传的图标；点「恢复自动获取」可换回原站图标';
+    if (iconState.status === 'loading') return '正在获取原站图标…';
+    if (iconState.status === 'ok') return '已自动获取原站图标；也可以上传自己的图标替换';
+    if (iconState.status === 'failed') return '没有获取到原站图标，可以上传自己的图标';
+    if (iconState.status === 'empty') return '填入有效的站点网址（http:// 或 https://）后会自动获取图标';
+    return '填入站点网址后，会自动获取原站图标并显示在这里';
+  }
+
+  function renderIconPreview() {
+    var wrap = document.getElementById('iconPreview');
+    var img = document.getElementById('iconPreviewImg');
+    var fb = document.getElementById('iconPreviewFallback');
+    var statusEl = document.getElementById('iconStatus');
+    var clearBtn = document.getElementById('iconClearBtn');
+    if (!wrap || !img || !fb) return;
+
+    var src = iconState.mode === 'custom' ? iconState.dataUrl : iconState.autoSrc;
+    if (src) {
+      wrap.classList.add('has-icon');
+      img.onload = function () { img.hidden = false; fb.hidden = true; };
+      img.onerror = function () { img.hidden = true; fb.hidden = false; };
+      img.hidden = false;
+      fb.hidden = true;
+      if (img.getAttribute('src') !== src) img.src = src;
+    } else {
+      wrap.classList.remove('has-icon');
+      img.removeAttribute('src');
+      img.hidden = true;
+      fb.hidden = false;
+      var form = document.getElementById('submitForm');
+      var nm = form ? (form.elements.siteName.value || '').trim() : '';
+      fb.textContent = firstChar(nm || iconState.domain || '?');
+    }
+    if (clearBtn) clearBtn.hidden = iconState.mode !== 'custom';
+    if (statusEl) statusEl.textContent = iconStatusText();
+  }
+
+  function fetchAutoIcon(domain) {
+    var seq = ++iconState.seq;
+    iconState.autoSrc = '';
+    iconState.domain = domain;
+    if (iconState.mode === 'custom') { renderIconPreview(); return; }
+    if (!domain) { iconState.status = 'empty'; renderIconPreview(); return; }
+    iconState.status = 'loading';
+    renderIconPreview();
+    var candidates = [
+      'https://' + domain + '/favicon.ico',
+      'https://favicon.im/' + encodeURIComponent(domain) + '?larger=true'
+    ];
+    var i = 0;
+    (function tryNext() {
+      if (seq !== iconState.seq || iconState.mode === 'custom') return;
+      if (i >= candidates.length) {
+        iconState.autoSrc = '';
+        iconState.status = 'failed';
+        renderIconPreview();
+        return;
+      }
+      var probe = new Image();
+      probe.referrerPolicy = 'no-referrer';
+      probe.onload = function () {
+        if (seq !== iconState.seq || iconState.mode === 'custom') return;
+        iconState.autoSrc = candidates[i];
+        iconState.status = 'ok';
+        renderIconPreview();
+      };
+      probe.onerror = function () {
+        if (seq !== iconState.seq || iconState.mode === 'custom') return;
+        i += 1;
+        tryNext();
+      };
+      probe.src = candidates[i];
+    })();
+  }
+
+  function syncAutoIconFromUrl() {
+    var form = document.getElementById('submitForm');
+    if (!form) return;
+    var raw = (form.elements.siteUrl.value || '').trim();
+    var dom = parseSiteDomain(raw);
+    if (!dom) {
+      if (iconState.mode !== 'custom') {
+        iconState.seq += 1;
+        iconState.autoSrc = '';
+        iconState.domain = '';
+        iconState.status = raw ? 'empty' : 'idle';
+        renderIconPreview();
+      }
+      return;
+    }
+    if (iconState.mode === 'custom') {
+      iconState.domain = dom;
+      renderIconPreview();
+      return;
+    }
+    if (dom === iconState.domain && (iconState.status === 'ok' || iconState.status === 'loading')) return;
+    fetchAutoIcon(dom);
+  }
+
+  function resetIconState() {
+    iconState.seq += 1;
+    iconState.mode = 'auto';
+    iconState.dataUrl = '';
+    iconState.autoSrc = '';
+    iconState.domain = '';
+    iconState.status = 'idle';
+    renderIconPreview();
+  }
+
+  /* 把上传的图片裁成 128px 方图（桌面图标大小），转 data URL；过大时自动降级为 WebP / 缩小 */
+  function prepareIconFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('empty')); return; }
+      if (file.size > 2 * 1024 * 1024) { reject(new Error('too_big')); return; }
+      var typeOk = /^image\/(png|jpeg|webp|x-icon|vnd\.microsoft\.icon)$/i.test(file.type || '');
+      var nameOk = /\.(ico|png|jpe?g|webp)$/i.test(file.name || '');
+      if (!typeOk && !nameOk) { reject(new Error('bad_type')); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('read_fail')); };
+      fr.onload = function () {
+        var probe = new Image();
+        probe.onerror = function () { reject(new Error('decode_fail')); };
+        probe.onload = function () {
+          try {
+            function render(size, type, quality) {
+              var c = document.createElement('canvas');
+              c.width = size;
+              c.height = size;
+              var ctx = c.getContext('2d');
+              ctx.clearRect(0, 0, size, size);
+              var w0 = probe.naturalWidth || probe.width;
+              var h0 = probe.naturalHeight || probe.height;
+              if (!w0 || !h0) throw new Error('decode_fail');
+              var s = Math.min(size / w0, size / h0);
+              var w = Math.max(1, Math.round(w0 * s));
+              var h = Math.max(1, Math.round(h0 * s));
+              ctx.drawImage(probe, Math.round((size - w) / 2), Math.round((size - h) / 2), w, h);
+              return c.toDataURL(type, quality);
+            }
+            var out = render(128, 'image/png');
+            if (out.length > ICON_MAX_DATA_URL) out = render(128, 'image/webp', 0.85);
+            if (out.length > ICON_MAX_DATA_URL) out = render(96, 'image/webp', 0.8);
+            if (out.length > ICON_MAX_DATA_URL) out = render(64, 'image/webp', 0.8);
+            if (out.length > ICON_MAX_DATA_URL) throw new Error('too_large_after');
+            if (!/^data:image\/(png|webp);base64,/.test(out)) throw new Error('encode_fail');
+            resolve(out);
+          } catch (e) {
+            reject(e instanceof Error ? e : new Error('encode_fail'));
+          }
+        };
+        probe.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function iconFileErrorText(err) {
+    var m = err && err.message;
+    if (m === 'too_big') return '图片太大了，请选择 2MB 以内的图标文件';
+    if (m === 'bad_type') return '只支持 PNG / JPG / WebP / ICO 图片';
+    if (m === 'too_large_after') return '图标压缩后仍然太大，请换一张更简洁的图片';
+    if (m === 'decode_fail') return '无法解析这个图片文件，请换一张 PNG / JPG / WebP 图标';
+    return '图标处理失败，请换一张图片重试';
+  }
+
   function openSubmit() {
     if (!state.user) { openAuth('login'); return; }
     var form = document.getElementById('submitForm');
     if (form) { form.reset(); updateDescCount(); }
     rightFormError('submitError', '');
+    resetIconState();
     openModal('submitModal');
   }
 
@@ -679,11 +905,13 @@
       p_url: url,
       p_desc: desc,
       p_category: cat,
-      p_tags: tags
+      p_tags: tags,
+      p_icon: iconState.mode === 'custom' ? iconState.dataUrl : null
     }).then(function (res) {
       if (res && res.ok) {
         form.reset();
         updateDescCount();
+        resetIconState();
         closeModal('submitModal');
         toast('已提交，等待管理员审核通过后会出现在列表里', 'ok');
         return;
@@ -698,19 +926,28 @@
   }
 
   /* ---------- 站长审核 ---------- */
+  var pendingSeq = 0;
   function loadPendingCount() {
     if (!state.user || state.user.role !== 'admin') return;
-    rpc('api_admin_list', { p_token: state.token, p_status: 'pending' }).then(function (res) {
-      if (res && res.ok && Array.isArray(res.items)) {
-        state.pending = res.items.length;
-        updateBadge();
-      }
+    var seq = ++pendingSeq;
+    Promise.all([
+      rpc('api_admin_list', { p_token: state.token, p_status: 'pending' }),
+      rpc('api_admin_list', { p_token: state.token, p_status: 'appealed' })
+    ]).then(function (arr) {
+      if (seq !== pendingSeq) return;
+      var a = arr[0];
+      var b = arr[1];
+      if (a && a.ok && Array.isArray(a.items)) state.pending = a.items.length;
+      if (b && b.ok && Array.isArray(b.items)) state.appealed = b.items.length;
+      updateBadge();
     }).catch(function () { /* 角标失败不影响其他功能 */ });
   }
 
-  var REVIEW_TAB_LABEL = { pending: '待审核', approved: '已通过', rejected: '未通过' };
+  var REVIEW_TAB_LABEL = { pending: '待审核', appealed: '申诉复审', approved: '已通过', rejected: '未通过' };
+  var REVIEW_PILL_LABEL = { pending: '待审核', appealed: '申诉中', approved: '已通过', rejected: '未通过' };
   var REVIEW_EMPTY = {
     pending: ['暂时没有待审核的投稿', '用户提交站点后会出现在这里，点右上角「刷新」可重新读取。'],
+    appealed: ['没有待复审的申诉', '用户在「我的投稿」里对被拒站点提交申诉后会出现在这里，可点「通过」恢复展示或「不通过」维持拒绝。'],
     approved: ['还没有已通过的社区站点', '在「待审核」里点「通过」后，站点会出现在这里，并展示在公开列表中。'],
     rejected: ['没有未通过的投稿', '审核时点「不通过」的投稿会移到这里，可以在这里删除。']
   };
@@ -758,10 +995,11 @@
       var card = el('article', 'review-item');
 
       var top = el('div', 'review-item-top');
+      top.appendChild(createLogoTile(item.name || '', item.domain || '', item.icon));
       var h = el('h3');
       h.textContent = String(item.name || '');
       var st = el('span', 'review-status is-' + status);
-      st.textContent = REVIEW_TAB_LABEL[status] || '';
+      st.textContent = REVIEW_PILL_LABEL[status] || '';
       top.appendChild(h);
       top.appendChild(st);
 
@@ -795,6 +1033,15 @@
       card.appendChild(meta);
       card.appendChild(desc);
 
+      if (item.appeal_reason) {
+        var appeal = el('div', 'review-appeal');
+        var al = el('strong');
+        al.textContent = '申诉理由' + ((item.appeal_count || 0) > 1 ? '（第 ' + item.appeal_count + ' 次）' : '') + '：';
+        appeal.appendChild(al);
+        appeal.appendChild(document.createTextNode(String(item.appeal_reason)));
+        card.appendChild(appeal);
+      }
+
       var tags = Array.isArray(item.tags) ? item.tags.map(String).filter(Boolean) : [];
       if (tags.length) {
         var tagBox = el('div', 'review-tags');
@@ -807,7 +1054,7 @@
       }
 
       var actions = el('div', 'review-actions');
-      if (status === 'pending') {
+      if (status === 'pending' || status === 'appealed') {
         actions.appendChild(makeReviewButton('通过', 'btn', 'approve', item.id));
         actions.appendChild(makeReviewButton('不通过', 'btn btn-ghost', 'reject', item.id));
       }
@@ -818,12 +1065,14 @@
     });
   }
 
+  var reviewLoadSeq = 0;
   function loadReviewList() {
     var list = document.getElementById('reviewList');
     var summary = document.getElementById('reviewSummary');
     if (!list) return;
     var status = state.reviewStatus || 'pending';
     var label = REVIEW_TAB_LABEL[status] || '待审核';
+    var seq = ++reviewLoadSeq;
 
     if (summary) summary.textContent = '正在读取' + label + '投稿…';
     clear(list);
@@ -832,6 +1081,7 @@
     list.appendChild(loading);
 
     rpc('api_admin_list', { p_token: state.token, p_status: status }).then(function (res) {
+      if (seq !== reviewLoadSeq) return; /* 只渲染最后一次请求，避免快速切标签时旧响应覆盖 */
       if (!res || !res.ok) {
         if (res && res.error === 'unauthenticated') { sessionExpired(); return; }
         if (res && res.error === 'forbidden') { closeModal('reviewModal'); toast('没有审核权限'); return; }
@@ -848,10 +1098,14 @@
       if (status === 'pending') {
         state.pending = items.length;
         updateBadge();
+      } else if (status === 'appealed') {
+        state.appealed = items.length;
+        updateBadge();
       }
       if (summary) summary.textContent = label + ' ' + items.length + ' 条';
       renderReviewItems(items, status);
     }).catch(function () {
+      if (seq !== reviewLoadSeq) return;
       if (summary) summary.textContent = '';
       clear(list);
       var box = el('div', 'review-empty');
@@ -919,11 +1173,14 @@
         if (action === 'delete') {
           toast('已删除，公开列表中已移除', 'ok');
           if (state.reviewStatus === 'approved') loadApprovedSites();
+        } else if (action === 'approve') {
+          toast('已通过，站点已显示在列表中', 'ok');
+          loadApprovedSites();
         } else {
-          toast(action === 'approve' ? '已通过，站点已显示在列表中' : '已设为不通过，不会显示', 'ok');
-          if (action === 'approve') loadApprovedSites();
+          toast(state.reviewStatus === 'appealed' ? '已驳回申诉，站点不会显示' : '已设为不通过，不会显示', 'ok');
         }
         loadReviewList();
+        loadPendingCount();
         return;
       }
       if (res && res.error === 'unauthenticated') { sessionExpired(); return; }
@@ -950,6 +1207,225 @@
       itemEl._busy = false;
       setReviewItemDisabled(itemEl, false);
       toast('操作失败，请检查网络后重试');
+    });
+  }
+
+  /* ---------- 我的投稿 / 申诉 ---------- */
+  function statusPill(status) {
+    var pill = el('span', 'review-status is-' + status);
+    pill.textContent = REVIEW_PILL_LABEL[status] || status || '';
+    return pill;
+  }
+
+  function mySubsEmpty() {
+    var box = el('div', 'review-empty');
+    var h = el('h3');
+    h.textContent = '还没有提交过站点';
+    var p = el('p');
+    p.textContent = '回到列表点「收录更多」卡片即可提交你常用的 MOD 站点；被拒的站点可以在这里申诉。';
+    box.appendChild(h);
+    box.appendChild(p);
+    return box;
+  }
+
+  function renderMySubs(items) {
+    var list = document.getElementById('mySubsList');
+    if (!list) return;
+    clear(list);
+    state.mySubs = items;
+
+    if (!items.length) {
+      list.appendChild(mySubsEmpty());
+      return;
+    }
+
+    items.forEach(function (item) {
+      var status = String(item.status || 'pending');
+      var card = el('article', 'review-item my-item');
+      card.setAttribute('data-sub-id', String(item.id));
+
+      var top = el('div', 'review-item-top');
+      top.appendChild(createLogoTile(item.name || '', item.domain || '', item.icon));
+      var h = el('h3');
+      h.textContent = String(item.name || '');
+      top.appendChild(h);
+      top.appendChild(statusPill(status));
+
+      var meta = el('p', 'review-meta');
+      var link = el('a');
+      var safe = safeUrl(item.url);
+      if (safe) {
+        link.href = safe;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      link.textContent = String(item.domain || item.url || '');
+      meta.appendChild(link);
+      var mc = el('span');
+      mc.textContent = CAT_LABEL[item.category] || '综合站';
+      meta.appendChild(mc);
+      var mt = el('span');
+      mt.textContent = '提交于 ' + fmtTime(item.created_at) + (item.reviewed_at ? ' · 审核于 ' + fmtTime(item.reviewed_at) : '');
+      meta.appendChild(mt);
+
+      var desc = el('p', 'review-desc');
+      desc.textContent = String(item.description || '');
+
+      card.appendChild(top);
+      card.appendChild(meta);
+      card.appendChild(desc);
+
+      if (status === 'approved') {
+        var okNote = el('p', 'my-note my-note-ok');
+        okNote.textContent = '已通过审核，站点已展示在公开列表中。';
+        card.appendChild(okNote);
+      } else if (status === 'pending') {
+        var pNote = el('p', 'my-note');
+        pNote.textContent = '等待站长审核，通过后会展示在公开列表中。';
+        card.appendChild(pNote);
+      } else if (status === 'appealed') {
+        var aNote = el('div', 'my-note my-note-appealed');
+        var aT = el('strong');
+        aT.textContent = '已提交申诉（第 ' + (item.appeal_count || 1) + ' 次），等待站长复审。';
+        aNote.appendChild(aT);
+        if (item.appeal_reason) {
+          var ar = el('span');
+          ar.textContent = '申诉理由：' + item.appeal_reason;
+          aNote.appendChild(ar);
+        }
+        card.appendChild(aNote);
+      } else if (status === 'rejected') {
+        var box = el('div', 'my-appeal-box');
+        if (item.appeal_reason) {
+          var last = el('p', 'my-note');
+          last.textContent = '上次申诉理由（第 ' + (item.appeal_count || 1) + ' 次）：' + item.appeal_reason + ' —— 已驳回';
+          box.appendChild(last);
+        }
+        var count = Number(item.appeal_count || 0);
+        if (count >= 3) {
+          var lim = el('p', 'my-note');
+          lim.textContent = '未通过；申诉次数已用完（最多 3 次），如有疑问请联系站长。';
+          box.appendChild(lim);
+        } else {
+          var tip = el('p', 'my-note');
+          tip.textContent = '未通过审核。如果认为符合收录标准，可以写清理由申诉（5–200 字），站长会重新审核。还可申诉 ' + (3 - count) + ' 次。';
+          box.appendChild(tip);
+          var ta = el('textarea', 'field-input my-appeal-input');
+          ta.rows = 2;
+          ta.maxLength = 200;
+          ta.placeholder = '申诉理由：为什么应该通过收录（5–200 字）';
+          ta.setAttribute('aria-label', '申诉理由');
+          var row = el('div', 'my-appeal-actions');
+          var btn = el('button', 'btn btn-sm');
+          btn.type = 'button';
+          btn.textContent = '提交申诉';
+          btn.setAttribute('data-appeal-id', String(item.id));
+          row.appendChild(btn);
+          box.appendChild(ta);
+          box.appendChild(row);
+        }
+        card.appendChild(box);
+      }
+
+      list.appendChild(card);
+    });
+  }
+
+  var mySubsLoadSeq = 0;
+  function loadMySubs() {
+    var list = document.getElementById('mySubsList');
+    var summary = document.getElementById('mySubsSummary');
+    if (!list) return;
+    var seq = ++mySubsLoadSeq;
+    if (summary) summary.textContent = '正在读取我的投稿…';
+    clear(list);
+    var loading = el('div', 'review-loading');
+    loading.textContent = '加载中…';
+    list.appendChild(loading);
+
+    rpc('api_my_submissions', { p_token: state.token }).then(function (res) {
+      if (seq !== mySubsLoadSeq) return;
+      if (!res || !res.ok) {
+        if (res && res.error === 'unauthenticated') { sessionExpired(); return; }
+        if (summary) summary.textContent = '';
+        clear(list);
+        var box = el('div', 'review-empty');
+        var p = el('p');
+        p.textContent = errText(res && res.error, '读取失败');
+        box.appendChild(p);
+        list.appendChild(box);
+        return;
+      }
+      var items = Array.isArray(res.items) ? res.items : [];
+      if (summary) summary.textContent = '共 ' + items.length + ' 条投稿';
+      renderMySubs(items);
+    }).catch(function () {
+      if (seq !== mySubsLoadSeq) return;
+      if (summary) summary.textContent = '';
+      clear(list);
+      var box = el('div', 'review-empty');
+      var p = el('p');
+      p.textContent = '读取失败，请检查网络后点右上角「刷新」重试。';
+      box.appendChild(p);
+      list.appendChild(box);
+    });
+  }
+
+  function openMySubs() {
+    if (!state.user) { openAuth('login'); return; }
+    openModal('mySubsModal');
+    loadMySubs();
+  }
+
+  function onMySubsClick(e) {
+    var btn = e.target.closest ? e.target.closest('button[data-appeal-id]') : null;
+    if (!btn || btn.disabled) return;
+    var itemEl = btn.closest('.my-item');
+    if (!itemEl) return;
+    var id = Number(btn.getAttribute('data-appeal-id'));
+    var ta = itemEl.querySelector('.my-appeal-input');
+    var reason = ta ? (ta.value || '').trim() : '';
+    var boxEl = itemEl.querySelector('.my-appeal-box');
+    var errBox = itemEl.querySelector('.my-appeal-error');
+    if (!errBox && boxEl) {
+      errBox = el('p', 'my-appeal-error');
+      boxEl.appendChild(errBox);
+    }
+    if (errBox) errBox.hidden = true;
+    if (reason.length < 5 || reason.length > 200) {
+      if (errBox) {
+        errBox.textContent = '申诉理由请填写 5–200 个字';
+        errBox.hidden = false;
+      }
+      if (ta) ta.focus();
+      return;
+    }
+    btn.disabled = true;
+    if (ta) ta.disabled = true;
+    btn.textContent = '提交中…';
+    rpc('api_appeal_submit', { p_token: state.token, p_id: id, p_reason: reason }).then(function (res) {
+      if (res && res.ok) {
+        toast('申诉已提交，等待站长复审', 'ok');
+        loadMySubs();
+        if (state.user && state.user.role === 'admin') loadPendingCount();
+        return;
+      }
+      if (res && res.error === 'unauthenticated') { sessionExpired(); return; }
+      btn.disabled = false;
+      if (ta) ta.disabled = false;
+      btn.textContent = '提交申诉';
+      if (errBox) {
+        errBox.textContent = errText(res && res.error);
+        errBox.hidden = false;
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      if (ta) ta.disabled = false;
+      btn.textContent = '提交申诉';
+      if (errBox) {
+        errBox.textContent = '提交失败，请检查网络后重试';
+        errBox.hidden = false;
+      }
     });
   }
 
@@ -982,6 +1458,7 @@
         if (a === 'login') openAuth('login');
         else if (a === 'logout') doLogout();
         else if (a === 'review') openReview();
+        else if (a === 'mysubs') openMySubs();
       });
     }
 
@@ -1003,7 +1480,67 @@
       submitForm.addEventListener('submit', onSubmitForm);
       var desc = submitForm.elements.description;
       if (desc) desc.addEventListener('input', updateDescCount);
+
+      /* 网址变化 → 防抖后自动获取原站图标并预览 */
+      var urlEl = submitForm.elements.siteUrl;
+      var urlTimer = null;
+      if (urlEl) {
+        urlEl.addEventListener('input', function () {
+          clearTimeout(urlTimer);
+          urlTimer = setTimeout(syncAutoIconFromUrl, 550);
+        });
+        urlEl.addEventListener('blur', function () {
+          clearTimeout(urlTimer);
+          syncAutoIconFromUrl();
+        });
+      }
+      var nameEl = submitForm.elements.siteName;
+      if (nameEl) nameEl.addEventListener('input', function () {
+        if (!iconState.autoSrc && iconState.mode !== 'custom') renderIconPreview();
+      });
+
+      /* 上传自己的图标文件 */
+      var pickBtn = document.getElementById('iconPickBtn');
+      var fileEl = document.getElementById('iconFile');
+      if (pickBtn && fileEl) {
+        pickBtn.addEventListener('click', function () { fileEl.click(); });
+        fileEl.addEventListener('change', function () {
+          var f = fileEl.files && fileEl.files[0];
+          if (!f) return;
+          fileEl.value = '';
+          prepareIconFile(f).then(function (dataUrl) {
+            iconState.mode = 'custom';
+            iconState.dataUrl = dataUrl;
+            iconState.seq += 1;
+            rightFormError('submitError', '');
+            renderIconPreview();
+          }).catch(function (err) {
+            rightFormError('submitError', iconFileErrorText(err));
+          });
+        });
+      }
+      var clearIconBtn = document.getElementById('iconClearBtn');
+      if (clearIconBtn) {
+        clearIconBtn.addEventListener('click', function () {
+          iconState.mode = 'auto';
+          iconState.dataUrl = '';
+          iconState.seq += 1;
+          iconState.autoSrc = '';
+          iconState.domain = '';
+          iconState.status = 'idle';
+          renderIconPreview();
+          syncAutoIconFromUrl();
+        });
+      }
     }
+
+    var myList = document.getElementById('mySubsList');
+    if (myList) myList.addEventListener('click', onMySubsClick);
+    var myRefresh = document.getElementById('mySubsRefresh');
+    if (myRefresh) myRefresh.addEventListener('click', function () {
+      if (!state.user) { closeModal('mySubsModal'); return; }
+      loadMySubs();
+    });
 
     var reviewList = document.getElementById('reviewList');
     if (reviewList) reviewList.addEventListener('click', onReviewClick);

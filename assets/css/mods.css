@@ -1257,3 +1257,270 @@ select.field-input {
     font-size: 13px;
   }
 }
+
+/* ==========================================================================
+   9. 投稿图标（自动获取预览 / 上传自定义）· 我的投稿 · 申诉复审
+   ========================================================================== */
+.modal-panel-md {
+  max-width: 640px;
+}
+
+.review-tabs {
+  flex-wrap: wrap;
+}
+
+.auth-btn-mine {
+  background: #FFFFFF;
+  border-color: var(--pink-line);
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.auth-btn-mine:hover {
+  border-color: var(--pink-deep);
+  background: var(--pink-soft);
+  box-shadow: none;
+}
+
+/* ---------- 图标选择区（弹窗内） ---------- */
+.icon-picker {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border: 1px dashed var(--pink-line);
+  border-radius: 18px;
+  background: var(--pink-mist);
+}
+
+/* 预览方块约 56px：和桌面图标一样大小 */
+.icon-preview {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--pink-line);
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--pink-soft);
+}
+
+.icon-preview img,
+.icon-preview-fallback {
+  grid-area: 1 / 1;
+}
+
+/* hidden 属性必须能压过上面的 display:grid，否则占位首字母会盖在真图标上 */
+.icon-preview img[hidden],
+.icon-preview-fallback[hidden] {
+  display: none !important;
+}
+
+.icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.icon-preview-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--pink-soft);
+  color: var(--pink-deep);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.icon-preview.has-icon {
+  border-color: var(--pink);
+}
+
+.icon-picker-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.icon-picker-body .field-label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.icon-picker-status {
+  margin: 0 0 10px;
+  min-height: 1.6em;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.icon-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border: 1px solid var(--pink);
+  border-radius: 999px;
+  background: var(--pink);
+  color: #3A2229;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.mini-btn:hover {
+  background: #FFB3C0;
+  transform: translateY(-1px);
+}
+
+.mini-btn-ghost {
+  background: #FFFFFF;
+  border-color: var(--pink-line);
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.mini-btn-ghost:hover {
+  background: #FFFFFF;
+  border-color: var(--pink-deep);
+  transform: none;
+}
+
+.mini-btn-ghost[hidden] {
+  display: none;
+}
+
+/* ---------- 审核 / 我的投稿里的图标与申诉块 ---------- */
+.review-item-top .site-logo {
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.review-item-top .site-logo-fallback {
+  font-size: 17px;
+}
+
+.review-status.is-appealed {
+  background: #FFF1DC;
+  color: #9A6518;
+}
+
+.review-appeal {
+  margin: 0 0 12px;
+  padding: 9px 13px;
+  border: 1px solid #F3D9AE;
+  border-radius: 12px;
+  background: #FFF8EC;
+  color: #6B4A1C;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.review-appeal strong {
+  font-weight: 700;
+}
+
+.my-note {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.my-note-ok {
+  color: #2F5D4A;
+}
+
+.my-note-appealed {
+  margin-top: 4px;
+  padding: 9px 13px;
+  border: 1px solid #F3D9AE;
+  border-radius: 12px;
+  background: #FFF8EC;
+  color: #6B4A1C;
+}
+
+.my-note-appealed strong {
+  display: block;
+  font-weight: 700;
+}
+
+.my-note-appealed span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  opacity: 0.92;
+}
+
+.my-appeal-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--pink-line);
+}
+
+.my-appeal-input {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 14px;
+  min-height: 64px;
+}
+
+.my-appeal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.my-appeal-error {
+  margin: 8px 0 0;
+  color: #A9445C;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.btn-sm {
+  padding: 9px 22px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .auth-hide-sm {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .icon-picker {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .review-item-top .site-logo {
+    width: 40px;
+    height: 40px;
+    padding: 5px;
+  }
+}
