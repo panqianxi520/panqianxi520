@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MOD 资源 · 游戏百科</title>
-  <meta name="description" content="游戏百科 MOD 资源集合页：收录常用、靠谱的游戏 MOD 与修改器网站，第一个是 N网（Nexus Mods）。">
+  <meta name="description" content="游戏百科 MOD 资源集合页：收录 18 个常用、靠谱的游戏 MOD 与修改器网站，支持搜索与分类筛选，每个站点都写明特点、用法与注意事项。">
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/mods.css">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/sites.js" defer></script>
 </head>
 <body>
 
@@ -45,57 +46,574 @@
           <p class="eyebrow">MOD 资源</p>
           <h1>好用的 MOD 网站，<br><span class="mark">都收在这里</span></h1>
           <p class="lead">
-            这里整理常用、靠谱的游戏 MOD 与修改器网站：每个站点都写明它擅长什么、怎么用、有哪些注意事项，
-            省去在搜索结果里一个个试错的时间。
+            已收录 18 个站点：从综合大站到《我的世界》《模拟人生》《异星工厂》等单游戏专区，
+            每个都写明它擅长什么、怎么用、有哪些注意事项，省去在搜索结果里一个个试错的时间。
           </p>
           <div class="hero-actions">
+            <a class="btn" href="#sites">开始查找</a>
             <a class="btn btn-ghost" href="index.html#mods">← 返回 mod与修改器</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="sites">
+    <section class="section sites-section" id="sites">
       <div class="wrap">
         <div class="section-head center reveal">
           <p class="eyebrow">站点集合</p>
           <h2>收录的 MOD 站点</h2>
         </div>
 
-        <div class="site-grid">
-          <article class="site-card reveal">
+        <div class="site-notice reveal" role="note">
+          <span class="site-notice-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2.5L5 13.4h5.6L10 21.5l8-10.9h-5.6L13 2.5z"/>
+            </svg>
+          </span>
+          <p><strong>加速提示：</strong>国外站点首次打开可能偏慢，建议使用加速器提升使用体验；国内站点可直接访问。</p>
+        </div>
+
+        <div class="site-tools reveal">
+          <form class="site-search" id="siteSearchForm" role="search">
+            <svg class="site-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="M20 20l-4.2-4.2"/>
+            </svg>
+            <input id="siteSearch" type="search" placeholder="搜索站点、游戏或关键词，如：我的世界 / 模拟人生 / 整合包" aria-label="搜索 MOD 站点" autocomplete="off" spellcheck="false">
+            <button class="search-clear" id="siteClear" type="button" aria-label="清空搜索" hidden>×</button>
+          </form>
+          <p class="site-count" id="siteCount" role="status" aria-live="polite">共 18 个站点</p>
+        </div>
+
+        <div class="site-filters reveal" role="group" aria-label="按分类筛选">
+          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="filter-chip" type="button" data-filter="general" aria-pressed="false">综合站</button>
+          <button class="filter-chip" type="button" data-filter="mc" aria-pressed="false">我的世界</button>
+          <button class="filter-chip" type="button" data-filter="game" aria-pressed="false">单游戏专区</button>
+          <button class="filter-chip" type="button" data-filter="tool" aria-pressed="false">工具与整合</button>
+          <button class="filter-chip" type="button" data-filter="cn" aria-pressed="false">中文站</button>
+          <button class="filter-chip" type="button" data-filter="adult" aria-pressed="false">成人向</button>
+        </div>
+
+        <div class="site-grid" id="siteGrid">
+
+          <article class="site-card reveal" data-cats="general" data-keywords="n网 nexus mods nexusmods 综合 上古卷轴 天际 赛博朋克 巫师 博德之门 模组 管理器 vortex 国外 海外">
             <div class="site-head">
-              <span class="site-logo" aria-hidden="true">N</span>
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/nexusmods.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">N</span>
+              </span>
               <div class="site-title">
                 <h3>N网 <span class="site-alias">Nexus Mods</span></h3>
                 <p class="site-url">www.nexusmods.com</p>
               </div>
               <span class="site-no" aria-hidden="true">01</span>
             </div>
-
             <p class="site-desc">
               N网（Nexus Mods）是全球规模最大的游戏 MOD 社区，覆盖上千款游戏，从画质增强、界面美化到玩法大修都能找到。
               支持按游戏、下载量与更新日期筛选；下载需注册免费账号，部分大型 MOD 需要配合专用管理器安装，部分内容设有年龄分级。
             </p>
-
             <ul class="site-tags" aria-label="站点特点">
               <li>综合站</li>
               <li>MOD 数量最多</li>
               <li>需注册账号</li>
               <li>部分内容分级</li>
             </ul>
-
             <div class="site-foot">
               <a class="btn" href="https://www.nexusmods.com/" target="_blank" rel="noopener noreferrer">访问 N网 ↗</a>
-              <span class="site-note">国外站点，首次打开可能偏慢</span>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
             </div>
           </article>
 
-          <article class="site-card site-card-soon reveal" style="--d:.08s">
-            <span class="soon-plus" aria-hidden="true">+</span>
-            <h3>更多站点陆续补充</h3>
-            <p>这里会继续收录其它好用的 MOD 与修改器站点，每个都会写明特点和注意事项。</p>
+          <article class="site-card reveal" style="--d:.08s" data-cats="general cn" data-keywords="3dm mod站 3dmgame 中文 综合 我的世界 gta5 上古卷轴 赛博朋克2077 单机 地图 材质 存档 教程 国内">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/3dm.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">3</span>
+              </span>
+              <div class="site-title">
+                <h3>3DM MOD站 <span class="site-alias">3DM Mods</span></h3>
+                <p class="site-url">mod.3dmgame.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">02</span>
+            </div>
+            <p class="site-desc">
+              3DM 旗下的中文 MOD 下载平台，资源以国内玩家常玩的单机为主，《我的世界》、GTA5、《上古卷轴》、《赛博朋克 2077》等都有专门分区。
+              资源多为免费下载并附安装说明；页面广告和跳转较多，下载时注意认准真实下载按钮。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>中文站</li>
+              <li>国内直连</li>
+              <li>免费为主</li>
+              <li>广告较多</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://mod.3dmgame.com/" target="_blank" rel="noopener noreferrer">访问 3DM MOD站 ↗</a>
+              <span class="site-note">国内站点 · 访问较快</span>
+            </div>
           </article>
+
+          <article class="site-card reveal" data-cats="general cn" data-keywords="游侠 游侠网 ali213 补丁 修改器 汉化 存档 地图 工具 国内 中文 原创">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/ali213.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">游</span>
+              </span>
+              <div class="site-title">
+                <h3>游侠补丁站 <span class="site-alias">ALI213</span></h3>
+                <p class="site-url">patch.ali213.net</p>
+              </div>
+              <span class="site-no" aria-hidden="true">03</span>
+            </div>
+            <p class="site-desc">
+              游侠网旗下的补丁与 MOD 频道，集合了原创 MOD、修改器、汉化补丁、存档、地图和游戏工具，属于老牌中文资源站。
+              资源按游戏分类、更新频繁；下载入口较杂，注意区分高速下载器与普通下载。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>中文站</li>
+              <li>原创 MOD</li>
+              <li>修改器 / 汉化</li>
+              <li>老牌站点</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://patch.ali213.net/showclass/class16_1.html" target="_blank" rel="noopener noreferrer">访问游侠补丁站 ↗</a>
+              <span class="site-note">国内站点 · 访问较快</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="mc" data-keywords="modrinth 我的世界 minecraft mc 模组 整合包 光影 材质 资源包 数据包 插件 fabric forge neoforge quilt 开源 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/modrinth.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">M</span>
+              </span>
+              <div class="site-title">
+                <h3>Modrinth <span class="site-alias">我的世界 MOD 平台</span></h3>
+                <p class="site-url">modrinth.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">04</span>
+            </div>
+            <p class="site-desc">
+              面向《我的世界》的现代 MOD 平台，收录模组、整合包、资源包、光影、数据包与服务端插件，支持 Fabric、Forge、NeoForge、Quilt 等加载器筛选。
+              界面干净、下载不用注册，很多作品开源；找新版本模组和轻量整合包很顺手。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>我的世界</li>
+              <li>开源友好</li>
+              <li>免注册下载</li>
+              <li>加载器筛选</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://modrinth.com/" target="_blank" rel="noopener noreferrer">访问 Modrinth ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="general mc tool" data-keywords="curseforge cf 我的世界 minecraft mc 魔兽世界 wow 整合包 材质包 光影 插件 管理器 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/curseforge.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">C</span>
+              </span>
+              <div class="site-title">
+                <h3>CurseForge <span class="site-alias">综合 MOD 平台</span></h3>
+                <p class="site-url">www.curseforge.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">05</span>
+            </div>
+            <p class="site-desc">
+              全球最大的游戏扩展平台之一（Overwolf 旗下），《我的世界》的 MOD、整合包、材质包、光影这里最全，也覆盖《魔兽世界》插件等其它游戏。
+              配套 CurseForge App 可一键安装整合包、自动处理依赖；部分资源只提供管理器内下载。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>综合站</li>
+              <li>我的世界</li>
+              <li>整合包最全</li>
+              <li>配套客户端</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.curseforge.com/" target="_blank" rel="noopener noreferrer">访问 CurseForge ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="general" data-keywords="gamebanana 香蕉 综合 塞尔达 任天堂 switch 独立游戏 gta 皮肤 模型 地图 音乐 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/gamebanana.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">G</span>
+              </span>
+              <div class="site-title">
+                <h3>GameBanana <span class="site-alias">游戏 MOD 社区</span></h3>
+                <p class="site-url">gamebanana.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">06</span>
+            </div>
+            <p class="site-desc">
+              社区驱动的老牌 MOD 站，覆盖游戏非常广，从 GTA、塞尔达、任天堂系到各种独立游戏，皮肤、模型、地图、音乐、工具都能找到，对主机游戏模组也很友好。
+              站内有部分成人向内容，默认折叠，注册后可设置过滤。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>综合站</li>
+              <li>覆盖范围广</li>
+              <li>主机 MOD 多</li>
+              <li>含成人内容（可过滤）</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://gamebanana.com/" target="_blank" rel="noopener noreferrer">访问 GameBanana ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="game tool" data-keywords="thunderstore 雨中冒险2 risk of rain 致命公司 lethal company 英灵神殿 valheim bonelab unity r2modman 管理器 整合包 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/thunderstore.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">T</span>
+              </span>
+              <div class="site-title">
+                <h3>Thunderstore <span class="site-alias">Unity 游戏 MOD</span></h3>
+                <p class="site-url">thunderstore.io</p>
+              </div>
+              <span class="site-no" aria-hidden="true">07</span>
+            </div>
+            <p class="site-desc">
+              主打 Unity 引擎游戏的 MOD 托管平台，《雨中冒险 2》《致命公司》《英灵神殿》《BONELAB》等热门游戏的模组大多在这里。
+              配合 r2modman 或 Thunderstore Mod Manager 使用，可以一键装模组、自动处理依赖，也支持导入社区整合包代码。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>多游戏</li>
+              <li>管理器安装</li>
+              <li>自动处理依赖</li>
+              <li>社区整合包</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://thunderstore.io/" target="_blank" rel="noopener noreferrer">访问 Thunderstore ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="mc" data-keywords="planet minecraft pmc 行星 我的世界 minecraft mc 皮肤 地图 种子 服务器 建筑 材质 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/planetminecraft.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">P</span>
+              </span>
+              <div class="site-title">
+                <h3>Planet Minecraft <span class="site-alias">PMC · 我的世界社区</span></h3>
+                <p class="site-url">www.planetminecraft.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">08</span>
+            </div>
+            <p class="site-desc">
+              《我的世界》老牌社区，聚集了地图、皮肤、材质包、种子、服务器与建筑作品展示，创意和教程内容特别多。
+              适合找灵感、下载皮肤与地图；站内资源以社区分享为主，质量需要自己筛一筛。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>我的世界</li>
+              <li>皮肤 / 地图</li>
+              <li>建筑社区</li>
+              <li>创意灵感</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.planetminecraft.com/" target="_blank" rel="noopener noreferrer">访问 Planet Minecraft ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="mc cn" data-keywords="mcmod mc百科 我的世界 minecraft mc 百科 资料 教程 前置 依赖 兼容 整合包 国内 中文">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/mcmod.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">M</span>
+              </span>
+              <div class="site-title">
+                <h3>MC百科 <span class="site-alias">mcmod.cn</span></h3>
+                <p class="site-url">www.mcmod.cn</p>
+              </div>
+              <span class="site-no" aria-hidden="true">09</span>
+            </div>
+            <p class="site-desc">
+              MC百科（mcmod.cn）是中文《我的世界》MOD 百科，重点不是直接下载，而是把每个模组的物品、合成、教程、版本与前置关系讲清楚。
+              装模组前先来这里查依赖与兼容版本，能少踩很多坑；也会整理整合包和服务器资料。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>我的世界</li>
+              <li>百科资料</li>
+              <li>前置 / 依赖查询</li>
+              <li>中文站</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.mcmod.cn/" target="_blank" rel="noopener noreferrer">访问 MC百科 ↗</a>
+              <span class="site-note">国内站点 · 访问较快</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="game cn" data-keywords="骑砍 骑马与砍杀 mount blade 霸主 bannerlord 战帆 汉化 论坛 联机 国内 中文">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/mountblade.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">骑</span>
+              </span>
+              <div class="site-title">
+                <h3>骑砍中文站 <span class="site-alias">Mount &amp; Blade</span></h3>
+                <p class="site-url">mountblade.com.cn</p>
+              </div>
+              <span class="site-no" aria-hidden="true">10</span>
+            </div>
+            <p class="site-desc">
+              《骑马与砍杀》系列的中文老基地，提供最新资讯、汉化补丁、MOD 下载、攻略与论坛讨论，骑砍 2《霸主》和《战帆》的内容也有覆盖。
+              国内玩家找骑砍 MOD、汉化和联机社区，基本都会先来这里。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>骑砍专区</li>
+              <li>中文站</li>
+              <li>汉化 / MOD</li>
+              <li>玩家论坛</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://mountblade.com.cn/" target="_blank" rel="noopener noreferrer">访问骑砍中文站 ↗</a>
+              <span class="site-note">国内站点 · 访问较快</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="game" data-keywords="gta5 gta5mods gta 5 车辆 脚本 画质 地图 openiv scripthookv 中文界面 线上 封号 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/gta5mods.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">G</span>
+              </span>
+              <div class="site-title">
+                <h3>GTA5-Mods <span class="site-alias">GTA5 模组</span></h3>
+                <p class="site-url">www.gta5-mods.com/zh/</p>
+              </div>
+              <span class="site-no" aria-hidden="true">11</span>
+            </div>
+            <p class="site-desc">
+              《GTA5》专用 MOD 站，车辆、脚本、画质、地图、人物、武器等分类很细，并提供了中文界面（/zh/）。
+              安装常需要 OpenIV、ScriptHookV 等工具；注意：不要带着 MOD 进入 GTA Online，有封号风险。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>GTA5 专用</li>
+              <li>中文界面</li>
+              <li>需脚本工具</li>
+              <li>勿用于线上</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.gta5-mods.com/zh/" target="_blank" rel="noopener noreferrer">访问 GTA5-Mods ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="game" data-keywords="modthesims 模拟人生 sims 2 3 4 房屋 人物 服装 自定义内容 资料片 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/modthesims.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">S</span>
+              </span>
+              <div class="site-title">
+                <h3>ModTheSims <span class="site-alias">模拟人生模组</span></h3>
+                <p class="site-url">modthesims.info</p>
+              </div>
+              <span class="site-no" aria-hidden="true">12</span>
+            </div>
+            <p class="site-desc">
+              《模拟人生》系列的老牌 MOD 与自定义内容站，覆盖 Sims 2、3、4，房屋、人物、服装、玩法脚本与工具都能找到。
+              资源量大、作者说明详细；部分内容需要资料片，下载前先看清版本与前置要求。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>模拟人生专区</li>
+              <li>自定义内容</li>
+              <li>版本 / 资料片要求</li>
+              <li>老牌社区</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://modthesims.info/" target="_blank" rel="noopener noreferrer">访问 ModTheSims ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="game" data-keywords="factorio 异星工厂 官方 mod portal 联机 同步 整合包 版本 国外">
+            <div class="site-head">
+              <span class="site-logo is-small" aria-hidden="true">
+                <img src="assets/img/sites/factorio.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">F</span>
+              </span>
+              <div class="site-title">
+                <h3>Factorio Mod Portal <span class="site-alias">异星工厂官方</span></h3>
+                <p class="site-url">mods.factorio.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">13</span>
+            </div>
+            <p class="site-desc">
+              《异星工厂》官方 MOD 门户，在游戏内就能直接浏览、安装和更新 MOD，联机时客户端会自动同步同一套模组。
+              支持按游戏版本与分类筛选；大型整合包（overhaul）更新慢，注意看是否兼容当前版本。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>异星工厂官方</li>
+              <li>游戏内一键安装</li>
+              <li>联机自动同步</li>
+              <li>版本筛选</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://mods.factorio.com/" target="_blank" rel="noopener noreferrer">访问 Factorio ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="game tool" data-keywords="ficsit 幸福工厂 satisfactory smr smm 模组管理器 依赖 版本 物流 建筑 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/ficsit.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">F</span>
+              </span>
+              <div class="site-title">
+                <h3>FICSIT.app <span class="site-alias">幸福工厂 MOD</span></h3>
+                <p class="site-url">ficsit.app</p>
+              </div>
+              <span class="site-no" aria-hidden="true">14</span>
+            </div>
+            <p class="site-desc">
+              《幸福工厂》的 MOD 仓库与平台，配合 Satisfactory Mod Manager（SMM）使用，可自动安装模组、管理依赖和版本。
+              MOD 覆盖物流、建筑、电力、功能增强等；游戏更新后需等模组适配，装前看清兼容版本。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>幸福工厂专区</li>
+              <li>需 SMM 管理器</li>
+              <li>自动处理依赖</li>
+              <li>留意版本适配</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://ficsit.app/" target="_blank" rel="noopener noreferrer">访问 FICSIT.app ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="game" data-keywords="beatsaver beat saber 节奏光剑 谱面 地图 难度 bpm quest pc mod assistant bmbf 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/beatsaver.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">B</span>
+              </span>
+              <div class="site-title">
+                <h3>BeatSaver <span class="site-alias">Beat Saber 谱面</span></h3>
+                <p class="site-url">beatsaver.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">15</span>
+            </div>
+            <p class="site-desc">
+              《Beat Saber》的自定义谱面站，可按曲名、作者、难度、BPM 筛选并下载谱面。
+              需要先给游戏装好 Mod Assistant（PC）或 BMBF（Quest）等工具；谱面质量差异大，优先看评分与下载量。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>Beat Saber 谱面</li>
+              <li>需模组工具</li>
+              <li>评分 / 热度筛选</li>
+              <li>节奏游戏</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://beatsaver.com/" target="_blank" rel="noopener noreferrer">访问 BeatSaver ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="game" data-keywords="paradox 蠢驴 p社 群星 天际线 城市天际线 钢铁雄心 十字军之王 火星求生 官方 账号 订阅 主机 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/paradoxmods.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">P</span>
+              </span>
+              <div class="site-title">
+                <h3>Paradox Mods <span class="site-alias">P 社官方平台</span></h3>
+                <p class="site-url">mods.paradoxplaza.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">16</span>
+            </div>
+            <p class="site-desc">
+              Paradox 官方 MOD 平台，支持《城市：天际线 2》《群星》《钢铁雄心 4》《十字军之王 3》《火星求生》等旗下作品。
+              用 Paradox 账号登录、可在游戏内订阅管理，部分内容主机版也能用；老游戏的模组数量不如社区站。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>Paradox 官方</li>
+              <li>多游戏</li>
+              <li>账号订阅</li>
+              <li>部分支持主机</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://mods.paradoxplaza.com/" target="_blank" rel="noopener noreferrer">访问 Paradox Mods ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" data-cats="tool" data-keywords="wabbajack 整合包 安装器 上古卷轴 辐射 skyrim se fallout 自动安装 模组列表 nexus 会员 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/wabbajack.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">W</span>
+              </span>
+              <div class="site-title">
+                <h3>Wabbajack <span class="site-alias">整合包安装器</span></h3>
+                <p class="site-url">www.wabbajack.org</p>
+              </div>
+              <span class="site-no" aria-hidden="true">17</span>
+            </div>
+            <p class="site-desc">
+              开源的自动化整合包安装器，主要服务《上古卷轴 5》《辐射 4》等大型模组游戏：选定整合包后自动下载、安装并按作者顺序配置数百个 MOD。
+              大多整合包需要 Nexus 会员才能全自动下载，也可以手动下载；硬盘预留要充足。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>整合包工具</li>
+              <li>自动安装</li>
+              <li>上古卷轴 / 辐射</li>
+              <li>常需 N 网会员</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.wabbajack.org/" target="_blank" rel="noopener noreferrer">访问 Wabbajack ↗</a>
+              <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+            </div>
+          </article>
+
+          <article class="site-card reveal" style="--d:.08s" data-cats="adult" data-keywords="loverslab 成人 18+ nsfw 绅士 模拟人生 上古卷轴 辐射 注册 年龄分级 国外">
+            <div class="site-head">
+              <span class="site-logo" aria-hidden="true">
+                <img src="assets/img/sites/loverslab.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.closest('.site-logo').classList.add('is-fail')">
+                <span class="site-logo-fallback">L</span>
+              </span>
+              <div class="site-title">
+                <h3>LoversLab <span class="site-alias">成人向 · 18+</span></h3>
+                <p class="site-url">www.loverslab.com</p>
+              </div>
+              <span class="site-no" aria-hidden="true">18</span>
+            </div>
+            <p class="site-desc">
+              成人向（NSFW，仅限 18 岁以上）MOD 社区，主要是《模拟人生》《上古卷轴》《辐射》等游戏的成人内容与相关工具。
+              需要注册账号并自行确认年龄分级；请确认所在地区法律与个人接受度，勿在未成年人设备上访问。
+            </p>
+            <ul class="site-tags" aria-label="站点特点">
+              <li>成人向 18+</li>
+              <li>需注册</li>
+              <li>模拟人生 / 老滚</li>
+              <li>内容分级</li>
+            </ul>
+            <div class="site-foot">
+              <a class="btn" href="https://www.loverslab.com/" target="_blank" rel="noopener noreferrer">访问 LoversLab ↗</a>
+              <span class="site-note">成人向 · 18+ 需注册</span>
+            </div>
+          </article>
+
+        </div>
+
+        <div class="sites-empty" id="sitesEmpty" hidden>
+          <div class="sites-empty-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="M20 20l-4.2-4.2"/>
+              <path d="M8.4 11h5.2"/>
+            </svg>
+          </div>
+          <h3>没有找到匹配的站点</h3>
+          <p>换个关键词试试，比如“我的世界”“整合包”“模拟人生”，或者清空筛选查看全部。</p>
+          <button class="btn" id="sitesReset" type="button">清空搜索与筛选</button>
         </div>
       </div>
     </section>

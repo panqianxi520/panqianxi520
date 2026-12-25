@@ -1,63 +1,113 @@
-# 个人网站（Cloudflare Pages 可直接上传）
+# 游戏百科
 
-纯静态站点，零依赖、零构建，文件夹整个拖进 Cloudflare Pages 就能上线。
+纯静态站点（HTML + CSS + JS），零依赖、无需构建，部署在 GitHub Pages。
+
+- 线上地址：<https://qixuesuwangui.dpdns.org/>
+- 仓库：`panqianxi520/panqianxi520`，分支 `main`，根目录直接发布
+- 改完推送到 `main`，约 1 分钟后自动生效
 
 ## 目录结构
 
 ```
-site-demo/
-├── index.html            # 首页（单页：Hero / 关于 / 作品 / 能力 / 联系）
-├── 404.html              # 404 页面
-├── favicon.svg           # 站点图标
-├── _headers              # Cloudflare Pages 安全响应头 + 缓存
-├── robots.txt            # 搜索引擎抓取规则
-├── sitemap.xml           # 站点地图
-└── assets/
-    ├── css/style.css     # 全部样式，配色变量在文件顶部 :root
-    └── js/main.js        # 导航菜单 / 滚动动画 / 进度条 / 回到顶部
+.
+├── index.html                 首页（关于 / mod与修改器 / 词条 / 栏目 / 联系）
+├── mods.html                  MOD 站点集合页（18 个站点 + 搜索 + 分类筛选）
+├── 404.html                   404 页（样式内联，任意路径都正常显示）
+├── CNAME                      GitHub Pages 自定义域名：qixuesuwangui.dpdns.org
+├── _headers                   响应头（Cloudflare Pages 用；GitHub Pages 忽略）
+├── robots.txt                 抓取规则 + sitemap 地址
+├── sitemap.xml                站点地图（首页 + mods.html）
+├── favicon.svg                站点图标
+├── README.md                  本文件
+└── assets
+    ├── css
+    │   ├── style.css          全站样式，配色变量在文件顶部 :root
+    │   └── mods.css           mods.html 专用样式（搜索、筛选、站点卡片）
+    ├── js
+    │   ├── main.js            公共交互（进度条 / 菜单 / reveal / 回顶 / 年份）
+    │   └── sites.js           mods.html 搜索 + 分类筛选
+    └── img/sites/             各站点原版图标（本地化，文件名 = 卡片 slug）
 ```
 
-## 部署（3 步）
+## mods.html 搜索与筛选
 
-1. 登录 `dash.cloudflare.com` → 左侧 **Workers & Pages** → **Create** → **Pages** → **Upload assets**。
-2. 项目名填 `my-site`（会得到 `my-site.pages.dev`），把整个 `site-demo` 文件夹拖进去，点 **Deploy site**。
-3. 项目内 **Custom domains** → **Set up a custom domain** → 输入你的域名 → **Activate domain**。
+- 搜索框实时过滤：空格分词（AND），匹配站点名、域名、简介、标签、`data-keywords` 和分类名。
+- 分类按钮：全部 / 综合站 / 我的世界 / 单游戏专区 / 工具与整合 / 中文站 / 成人向。
+- 地址栏可带参数分享结果：`mods.html?q=我的世界&cat=mc`。
+- 无结果时显示空状态与「清空搜索与筛选」按钮；按 Esc 也可清空搜索。
 
-> 域名不在 Cloudflare 的，先按控制台提示把 NS 改到 Cloudflare，再回来绑定。
+## 新增一个 MOD 站点（照着做即可）
 
-## 上线前替换清单
+**1. 取原站图标，存成本地 PNG**
 
-| 位置 | 原内容 | 换成 |
-|---|---|---|
-| `index.html` 标题 / 品牌 / 正文 | 你的名字、Y | 你的名字、姓氏首字母 |
-| `index.html` 邮箱链接 | `hello@example.com` | 你的邮箱 |
-| `index.html` GitHub 链接 | `https://github.com/` | 你的主页 |
-| `favicon.svg` 第 3 行的 `Y` | `Y` | 首字母 |
-| `robots.txt`、`sitemap.xml` | `example.com` | 你的域名 |
+- 顺序：优先站点 HTML 里声明的 `icon` / `apple-touch-icon`，其次 `/favicon.ico`，最后用 `favicon.im` 镜像。
+- 统一存成 `assets/img/sites/<slug>.png`（透明底，边长 ≤ 128，脚本会自动缩放）。
+- 如果原站只给 16px 图标：在卡片的 `.site-logo` 上加 `is-small` 类（56px 方框里正好按 2 倍整数放大，不发虚）。
+- 快捷脚本（工作区里，不会上传到网站）：
 
-## 改配色
+  ```powershell
+  python H:\mod\tools\fetch_site_icon.py <域名> <slug>
+  # 例：python H:\mod\tools\fetch_site_icon.py www.example.com example
+  ```
 
-只改 `assets/css/style.css` 顶部：
+**2. 在 `mods.html` 的 `#siteGrid` 里复制一张站点卡片**
 
-```css
-:root {
-  --pink: #FFC0CB;        /* 主色 */
-  --pink-deep: #F293A8;   /* 深一点的粉，用于进度条、焦点框 */
-  --pink-soft: #FFF1F4;   /* 浅粉底，用于 hover、图标底 */
-  ...
-}
+```html
+<article class="site-card reveal" data-cats="mc" data-keywords="关键词 空格分隔 含英文名和游戏名">
+  <div class="site-head">
+    <span class="site-logo" aria-hidden="true">
+      <img src="assets/img/sites/<slug>.png" alt="" width="56" height="56" loading="lazy" decoding="async"
+           onerror="this.closest('.site-logo').classList.add('is-fail')">
+      <span class="site-logo-fallback">首字母</span>
+    </span>
+    <div class="site-title">
+      <h3>站点名 <span class="site-alias">别名 / 定位</span></h3>
+      <p class="site-url">www.example.com</p>
+    </div>
+    <span class="site-no" aria-hidden="true">19</span>
+  </div>
+  <p class="site-desc">一两句话说明它擅长什么、怎么用、要注意什么。</p>
+  <ul class="site-tags" aria-label="站点特点">
+    <li>标签一</li>
+    <li>标签二</li>
+  </ul>
+  <div class="site-foot">
+    <a class="btn" href="https://www.example.com/" target="_blank" rel="noopener noreferrer">访问 XXX ↗</a>
+    <span class="site-note">国外站点 · 首次打开可能偏慢</span>
+  </div>
+</article>
 ```
 
-## 本地预览
+**3. 同步三个数字**
 
-直接双击 `index.html` 即可；或在该目录起一个本地服务：
+- 卡片序号 `site-no`（`01`…`19`）。
+- 页首简介里的「已收录 18 个站点」。
+- 搜索框旁默认计数 `共 18 个站点`（`#siteCount` 的初始文本）。
 
-```powershell
-cd H:\mod\site-demo
-npx serve .
-```
+**4. 自检**
 
-## 二次修改后重新上线
+- 搜站点中文名 / 英文名 / 游戏名各一次，确认能搜到。
+- 点对应分类能出现，点「全部」能回来。
+- 输入乱码出现空状态，点「清空搜索与筛选」恢复。
+- 图标能正常加载（断网时显示首字母兜底，不出现裂图）。
 
-- 网页手动上传：项目 → **Create deployment** → 重新拖文件夹。
-- 命令行：`npx wrangler@latest pages deploy . --project-name=my-site`
+### 分类代码（`data-cats`，多个用空格分隔）
+
+| 代码 | 分类按钮 |
+|---|---|
+| `general` | 综合站 |
+| `mc` | 我的世界 |
+| `game` | 单游戏专区 |
+| `tool` | 工具与整合 |
+| `cn` | 中文站 |
+| `adult` | 成人向 |
+
+### 写作约定
+
+- 每个站点都写清：**它是什么 / 适合谁 / 注意什么**（注册、前置工具、版本、分级、封号风险等）。
+- 国内站点 `site-note` 写「国内站点 · 访问较快」；国外站点写「国外站点 · 首次打开可能偏慢」。
+- 成人向站点在标题别名、标签、note 里都标明 `18+`，简介里写清需注册与年龄分级。
+
+## 图标来源说明
+
+`assets/img/sites/` 下均为各站点公开的 favicon / touch icon 原图，仅作导航识别用途；站点名称与图标归各自所有者所有。抓取时统一转成 PNG 存在本地，页面运行时不请求任何第三方图标服务，也不依赖外网字体或 CDN。

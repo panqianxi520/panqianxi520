@@ -1,7 +1,10 @@
 /* ==========================================================================
    mods.html 专用样式 · MOD 站点集合页（配色沿用 style.css 的 :root 变量）
+   结构：1. 页头 Hero  2. 加速提示  3. 搜索与筛选  4. 站点卡片
+         5. 空结果状态  6. 响应式
    ========================================================================== */
 
+/* ---------- 1. 页头 Hero ---------- */
 .hero.page-hero {
   padding: calc(var(--header-h) + 60px) 0 36px;
 }
@@ -14,7 +17,196 @@
   max-width: 42em;
 }
 
-/* ---------- 站点集合卡片 ---------- */
+.sites-section {
+  padding-top: clamp(40px, 6vw, 64px);
+}
+
+/* ---------- 2. 加速提示 ---------- */
+.site-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 820px;
+  margin: 0 auto 30px;
+  padding: 14px 20px 14px 16px;
+  border: 1px solid var(--pink-line);
+  border-radius: 18px;
+  background: var(--pink-soft);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.site-notice p {
+  margin: 0;
+}
+
+.site-notice strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.site-notice-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--pink-deep);
+  box-shadow: 0 8px 16px -12px rgba(242, 147, 168, 0.9);
+}
+
+.site-notice-ico svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------- 3. 搜索与筛选 ---------- */
+.site-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.site-search {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 560px;
+}
+
+.site-search input {
+  width: 100%;
+  height: 50px;
+  padding: 0 48px 0 46px;
+  border: 1.5px solid var(--pink-line);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: var(--shadow-sm);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.site-search input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.site-search input:hover {
+  border-color: var(--pink-deep);
+}
+
+.site-search input:focus {
+  border-color: var(--pink-deep);
+  box-shadow: 0 0 0 4px var(--pink-soft);
+}
+
+.site-search input::-webkit-search-cancel-button,
+.site-search input::-webkit-search-decoration {
+  display: none;
+}
+
+.site-search-ico {
+  position: absolute;
+  top: 50%;
+  left: 17px;
+  width: 19px;
+  height: 19px;
+  color: var(--pink-deep);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pink-soft);
+  color: var(--ink-soft);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.search-clear:hover {
+  background: var(--pink);
+  color: var(--ink);
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+.site-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.site-count strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.site-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.filter-chip {
+  padding: 7px 16px;
+  border: 1px solid var(--pink-line);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease),
+    color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.filter-chip:hover {
+  border-color: var(--pink-deep);
+  background: var(--pink-mist);
+  color: var(--ink);
+}
+
+.filter-chip.is-active {
+  border-color: var(--pink);
+  background: var(--pink);
+  color: #3A2229;
+  font-weight: 600;
+}
+
+/* 被筛掉的卡片：用 hidden 属性隐藏（覆盖 .site-card 的 flex） */
+.site-card[hidden] {
+  display: none !important;
+}
+
+/* ---------- 4. 站点卡片 ---------- */
 .site-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -47,20 +239,61 @@
   gap: 14px;
 }
 
+/* 站点原版图标：白底小方块 + 香槟色描边 */
 .site-logo {
   flex: none;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--pink-line);
   border-radius: 16px;
-  background: var(--ink);
-  color: #FFFFFF;
-  font-size: 25px;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--pink-soft);
+}
+
+.site-logo img,
+.site-logo-fallback {
+  grid-area: 1 / 1;
+}
+
+.site-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.site-logo-fallback {
+  display: none;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--pink-soft);
+  color: var(--pink-deep);
+  font-size: 20px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.02em;
-  box-shadow: 0 0 0 4px var(--pink-soft);
+}
+
+.site-logo.is-fail img {
+  display: none;
+}
+
+.site-logo.is-fail .site-logo-fallback {
+  display: grid;
+}
+
+/* 原站只提供 16px 小图标时：放大到整数倍并保持像素清晰 */
+.site-logo.is-small {
+  /* 56 - 2(边框) - 22 = 32，刚好是 16px 图标的 2 倍 */
+  padding: 11px;
+}
+
+.site-logo.is-small img {
+  image-rendering: pixelated;
 }
 
 .site-title {
@@ -92,12 +325,13 @@
   font-weight: 600;
   letter-spacing: 0.03em;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .site-no {
   flex: none;
-  margin-left: auto;
   align-self: flex-start;
+  margin-left: auto;
   padding: 3px 11px;
   border-radius: 999px;
   background: var(--pink-soft);
@@ -146,56 +380,97 @@
   line-height: 1.6;
 }
 
-/* ---------- 待补充的占位卡片 ---------- */
-.site-card-soon {
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 240px;
-  border-style: dashed;
+/* ---------- 5. 空结果状态 ---------- */
+.sites-empty {
+  max-width: 480px;
+  margin: 8px auto 0;
+  padding: 44px 28px 40px;
+  border: 1px dashed var(--pink-line);
+  border-radius: var(--radius);
   background: var(--pink-mist);
-  box-shadow: none;
   text-align: center;
 }
 
-.site-card-soon:hover {
-  transform: none;
-  border-color: var(--pink-line);
-  box-shadow: none;
+.sites-empty[hidden] {
+  display: none;
 }
 
-.soon-plus {
+.sites-empty-ico {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 1.5px dashed var(--pink-deep);
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 18px;
   border-radius: 50%;
+  background: #FFFFFF;
   color: var(--pink-deep);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1;
+  box-shadow: var(--shadow-sm);
 }
 
-.site-card-soon h3 {
-  font-size: 1.05rem;
+.sites-empty-ico svg {
+  width: 24px;
+  height: 24px;
+}
+
+.sites-empty h3 {
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.4;
 }
 
-.site-card-soon p {
-  max-width: 24em;
+.sites-empty p {
+  margin: 8px 0 22px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.8;
 }
 
+/* ---------- 6. 响应式 ---------- */
 @media (max-width: 760px) {
   .site-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .site-card-soon {
-    min-height: 180px;
+  .site-notice {
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero.page-hero {
+    padding-top: calc(var(--header-h) + 36px);
+  }
+
+  .site-card {
+    padding: 22px 20px 22px;
+  }
+
+  .site-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .site-search input {
+    font-size: 14px;
+    padding: 0 44px 0 42px;
+  }
+
+  .site-search-ico {
+    left: 15px;
+  }
+
+  .site-logo {
+    width: 50px;
+    height: 50px;
+    padding: 7px;
+  }
+
+  .site-logo.is-small {
+    /* 50 - 2(边框) - 16 = 32，同样保持 2 倍整数放大 */
+    padding: 8px;
+  }
+
+  .site-title h3 {
+    font-size: 1.08rem;
   }
 }

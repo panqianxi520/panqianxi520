@@ -1,0 +1,182 @@
+{
+  "nexusmods": {
+    "domain": "www.nexusmods.com",
+    "file": "nexusmods.png",
+    "src": "favicon.im",
+    "dims": [
+      128,
+      128
+    ],
+    "bytes": 6433
+  },
+  "3dm": {
+    "domain": "mod.3dmgame.com",
+    "file": "3dm.png",
+    "src": "root",
+    "dims": [
+      32,
+      32
+    ],
+    "bytes": 3075
+  },
+  "ali213": {
+    "domain": "patch.ali213.net",
+    "file": "ali213.png",
+    "src": "root",
+    "dims": [
+      16,
+      16
+    ],
+    "bytes": 845
+  },
+  "modrinth": {
+    "domain": "modrinth.com",
+    "file": "modrinth.png",
+    "src": "html",
+    "dims": [
+      32,
+      32
+    ],
+    "bytes": 2780
+  },
+  "curseforge": {
+    "domain": "www.curseforge.com",
+    "file": "curseforge.png",
+    "src": "favicon.im",
+    "dims": [
+      32,
+      32
+    ],
+    "bytes": 553
+  },
+  "gamebanana": {
+    "domain": "gamebanana.com",
+    "file": "gamebanana.png",
+    "src": "html",
+    "dims": [
+      128,
+      128
+    ],
+    "bytes": 3084
+  },
+  "thunderstore": {
+    "domain": "thunderstore.io",
+    "file": "thunderstore.png",
+    "src": "html",
+    "dims": [
+      128,
+      128
+    ],
+    "bytes": 6119
+  },
+  "planetminecraft": {
+    "domain": "www.planetminecraft.com",
+    "file": "planetminecraft.png",
+    "src": "favicon.im",
+    "dims": [
+      64,
+      64
+    ],
+    "bytes": 869
+  },
+  "mcmod": {
+    "domain": "www.mcmod.cn",
+    "file": "mcmod.png",
+    "src": "html",
+    "dims": [
+      32,
+      32
+    ],
+    "bytes": 1395
+  },
+  "mountblade": {
+    "domain": "mountblade.com.cn",
+    "file": "mountblade.png",
+    "src": "root",
+    "dims": [
+      32,
+      32
+    ],
+    "bytes": 1394
+  },
+  "gta5mods": {
+    "domain": "www.gta5-mods.com",
+    "file": "gta5mods.png",
+    "src": "html",
+    "dims": [
+      128,
+      128
+    ],
+    "bytes": 9836
+  },
+  "modthesims": {
+    "domain": "modthesims.info",
+    "file": "modthesims.png",
+    "src": "root",
+    "dims": [
+      32,
+      32
+    ],
+    "bytes": 2956
+  },
+  "factorio": {
+    "domain": "mods.factorio.com",
+    "file": "factorio.png",
+    "src": "favicon.im",
+    "dims": [
+      16,
+      16
+    ],
+    "bytes": 667
+  },
+  "ficsit": {
+    "domain": "ficsit.app",
+    "file": "ficsit.png",
+    "src": "favicon.im",
+    "dims": [
+      128,
+      128
+    ],
+    "bytes": 17999
+  },
+  "beatsaver": {
+    "domain": "beatsaver.com",
+    "file": "beatsaver.png",
+    "src": "html",
+    "dims": [
+      128,
+      128
+    ],
+    "bytes": 5815
+  },
+  "paradoxmods": {
+    "domain": "mods.paradoxplaza.com",
+    "file": "paradoxmods.png",
+    "src": "html",
+    "dims": [
+      32,
+      29
+    ],
+    "bytes": 1675
+  },
+  "wabbajack": {
+    "domain": "www.wabbajack.org",
+    "file": "wabbajack.png",
+    "src": "html",
+    "dims": [
+      128,
+      128
+    ],
+    "bytes": 19622
+  },
+  "loverslab": {
+    "domain": "www.loverslab.com",
+    "file": "loverslab.png",
+    "src": "favicon.im",
+    "dims": [
+      48,
+      48
+    ],
+    "bytes": 2458
+  }
+}
