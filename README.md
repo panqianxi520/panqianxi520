@@ -10,7 +10,7 @@
 
 ```
 .
-├── index.html                 首页（关于 / mod与修改器 / 词条 / 栏目 / 联系）
+├── index.html                 首页（首页 / mod与修改器 / 词条 / 栏目 / 联系）
 ├── mods.html                  MOD 站点集合页（18 个站点 + 搜索 + 分类筛选）
 ├── 404.html                   404 页（样式内联，任意路径都正常显示）
 ├── CNAME                      GitHub Pages 自定义域名：qixuesuwangui.dpdns.org
