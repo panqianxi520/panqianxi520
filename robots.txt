@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 部署后把 example.com 换成你的真实域名
+Sitemap: https://example.com/sitemap.xml

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 · 页面走丢了</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --pink: #FFC0CB; --ink: #221C20; --muted: #87797F; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 48px 24px;
+      background: #FFFCFD;
+      color: var(--ink);
+      text-align: center;
+      font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .code {
+      margin: 0;
+      font-size: clamp(96px, 22vw, 180px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.05em;
+      color: var(--pink);
+      text-shadow: 0 16px 40px rgba(255, 150, 170, .35);
+    }
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+    p { margin: 0 0 30px; color: var(--muted); font-size: 15.5px; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      padding: 13px 27px;
+      border-radius: 999px;
+      background: var(--pink);
+      color: #3A2229;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s;
+    }
+    a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px -14px rgba(242, 147, 168, .9);
+      background: #FFB3C0;
+    }
+    a:focus-visible { outline: 2px solid #F293A8; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <div>
+    <p class="code">404</p>
+    <h1>这一页走丢了</h1>
+    <p>链接可能已经过期，或者地址打错了一个字符。</p>
+    <a href="/">回到首页</a>
+  </div>
+</body>
+</html>
