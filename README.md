@@ -60,8 +60,8 @@
 
 ### 个人资料与社区
 
-- 点击页头的头像/昵称区打开「个人资料」：可上传头像（PNG / JPG / WebP / ICO，≤2MB，自动裁成 128px 方图，头像显示在页头与社区帖子中）或恢复默认；可修改昵称，但**只能包含中文、字母、数字（1–16 位，不含特殊符号与空格），15 天内只能修改一次**（冷却时间存服务端，弹窗显示下次可修改时间并禁用输入）。
-- 「社区」栏目位于导航「mod与修改器」之后（`community.html`）：登录用户可发帖（标题 2–60 字，正文 5–2000 字，每人每天最多 30 帖）；帖子右上角「⋯」里有「删除帖子」（点一次变「确认删除」防误触），作者可删自己的帖子，站长可删任意帖子。
+- 点击页头的头像/昵称区打开「个人资料」：上传头像后进入**裁剪弹窗**（圆形预览可拖动调整位置、滑块 1–3× 缩放、输出尺寸可选 96 / 128 / 160 / 256，保存时自动压缩为 PNG/WebP，≤150000 字符），头像显示在页头与社区帖子中，也可「恢复默认」；可修改昵称，但**只能包含中文、字母、数字（1–16 位，不含特殊符号与空格），15 天内只能修改一次**（冷却时间存服务端，弹窗显示下次可修改时间并禁用输入）。
+- 「社区」栏目位于导航「mod与修改器」之后（`community.html`）：登录用户可发帖（标题 2–60 字，正文 5–2000 字，每人每天最多 30 帖），**可附带一张图片**（PNG / JPG / WebP ≤5MB，前端自动缩至最长边 1200px 并压缩为 WebP/JPEG，≤430000 字符；帖子里点图片可看大图）；帖子右上角「⋯」里有「删除帖子」（点一次变「确认删除」防误触），作者可删自己的帖子，站长可删任意帖子。
 
 ### 数据结构（WorkBuddy 云数据库 · PostgreSQL）
 
@@ -70,8 +70,8 @@
 | `app_users` | 用户：`username`（唯一，忽略大小写）、`display_name`（中文/字母/数字 1–16）、`password_hash`（pgcrypto bcrypt）、`avatar_data`（头像 data URL，可空）、`display_name_updated_at`（昵称上次修改时间，15 天冷却）、`role`（`user` / `admin`） |
 | `app_sessions` | 会话：`token_hash`（只存 SHA-256）、`user_id`、`expires_at`（30 天） |
 | `site_submissions` | 投稿：`name`、`url`、`domain`（去 www、小写，pending/approved/appealed 期间唯一）、`description`、`category`、`tags[]`、`icon_data`（上传的自定义图标 data URL，可空）、`status`（pending/approved/rejected/appealed）、`appeal_reason`、`appeal_count`、`appealed_at`、`submitted_by`、`reviewed_by`、`reviewed_at` |
-| `community_posts` | 社区帖子：`user_id`、`title`、`content`、`created_at` |
-| RPC | `api_register` `api_login` `api_logout` `api_me` `api_update_profile` `api_update_avatar` `api_list_sites` `api_submit_site`（7 参数带 `p_icon`；旧 6 参数重载保留兼容） `api_my_submissions` `api_appeal_submit` `api_admin_list`（支持 `appealed` / `all`） `api_admin_review`（待审核与申诉中都可审） `api_admin_delete` `api_list_posts` `api_create_post` `api_delete_post` |
+| `community_posts` | 社区帖子：`user_id`、`title`、`content`、`image_data`（可选配图 data URL）、`created_at` |
+| RPC | `api_register` `api_login` `api_logout` `api_me` `api_update_profile` `api_update_avatar` `api_list_sites` `api_submit_site`（7 参数带 `p_icon`；旧 6 参数重载保留兼容） `api_my_submissions` `api_appeal_submit` `api_admin_list`（支持 `appealed` / `all`） `api_admin_review`（待审核与申诉中都可审） `api_admin_delete` `api_list_posts` `api_create_post`（4 参数带 `p_image`；旧 3 参数重载保留兼容） `api_delete_post` |
 
 - 四张表全部开启 RLS，且**不向 `anon` / `authenticated` 授予任何表权限**；浏览器无法直接读写表，只能调用受控的 `SECURITY DEFINER` 函数。
 - 审核权限在服务端校验：`api_admin_*` 内部校验会话对应的 `role = 'admin'`，普通用户调用返回 `forbidden`。
@@ -81,8 +81,8 @@
 ### 前端
 
 - `assets/js/auth.js`：跨 `mods.html` 与 `community.html` 共用的账号核心 —— 页头账号区（含头像/昵称入口、红底白描待审角标）、登录/注册弹窗、个人资料弹窗；在站点页还包含投稿弹窗（图标预览/上传）、审核弹窗、我的投稿与申诉弹窗。对外暴露 `window.GameWikiAuth`（`rpc` / `getUser` / `onChange` / `toast` / `openAuth`）供社区页复用；社区收录卡片加入网格后调用 `window.GameWikiSites.refresh()`，让搜索与分类把新卡片一起算进去。
-- `assets/js/community.js`：社区帖子列表、发帖弹窗、右上角「⋯」菜单与二次确认删除；作者与站长可删，其它用户不显示「⋯」。
-- 头像上传与个人资料：复用 `prepareIconFile()` 裁成 128×128 PNG（过大降 WebP/96/64），以 data URL 存 `avatar_data`；昵称改动写 `display_name_updated_at`，服务端拒绝 15 天内再次修改（`name_cooldown` 并返回 `next_change_at`），前端展示下次可修改时间并禁用输入。
+- `assets/js/community.js`：社区帖子列表、发帖弹窗（含可选配图上传/压缩/预览）、图片点击大图 `#imageLightbox`、右上角「⋯」菜单与二次确认删除；作者与站长可删，其它用户不显示「⋯」。
+- 头像上传与个人资料：上传文件后进入 `#cropModal`（canvas 拖动 + 缩放 + 96/128/160/256 输出尺寸），产出 PNG/WebP data URL 存 `avatar_data`；昵称改动写 `display_name_updated_at`，服务端拒绝 15 天内再次修改（`name_cooldown` 并返回 `next_change_at`），前端展示下次可修改时间并禁用输入。
 - 站点图标共用 `createLogoTile(name, domain, icon)`：有上传的 `icon_data` 直接显示；否则先请求 `https://<域名>/favicon.ico`（原站原图），失败改用 `favicon.im`，都失败回退到首字母色块。投稿弹窗里的自动预览走同一顺序。
 - 投稿图标上传：前端用 canvas 居中裁成 128×128 PNG（超过约 130KB 依次降级 WebP / 96 / 64），以 `data:image/*;base64` 存入 `icon_data`（服务端校验类型白名单与长度上限 160000）；公开卡片的 56px 图标块直接显示它。
 - 列表请求带递增序号（`sitesLoadSeq` / `reviewLoadSeq` / `mySubsLoadSeq` / `pendingSeq`），快速切标签或连续操作时旧响应不会覆盖新列表。

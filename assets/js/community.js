@@ -16,10 +16,14 @@
   var errEl = document.getElementById('postError');
   var counter = document.getElementById('postContentCount');
   var loadSeq = 0;
+  var postImageData = null;
+  var lightbox = document.getElementById('imageLightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
 
   var ERR_TEXT = {
     invalid_post_title: '帖子标题请填写 2–60 个字',
     invalid_post_content: '帖子正文请填写 5–2000 个字',
+    invalid_post_image: '配图格式或大小不符合要求，请换一张图片',
     too_many_posts: '今天发帖有点多，明天再试吧',
     forbidden: '只能删除自己的帖子',
     not_found: '这条帖子已不存在',
@@ -64,6 +68,7 @@
     }
     if (form) form.reset();
     if (counter) counter.textContent = '0 / 2000';
+    resetPostImage();
     setErr('');
     closeAllMenus();
     if (modal) {
@@ -82,14 +87,106 @@
     }
   }
 
+  function resetPostImage() {
+    postImageData = null;
+    var wrap = document.getElementById('postImagePreview');
+    var img = document.getElementById('postImagePreviewImg');
+    var statusEl = document.getElementById('postImageStatus');
+    if (wrap) wrap.hidden = true;
+    if (img) img.removeAttribute('src');
+    if (statusEl) statusEl.textContent = '支持 PNG / JPG / WebP，≤ 5MB；自动缩小至最长边 1200px。';
+  }
+
+  function showPostImage(dataUrl) {
+    postImageData = dataUrl;
+    var wrap = document.getElementById('postImagePreview');
+    var img = document.getElementById('postImagePreviewImg');
+    var statusEl = document.getElementById('postImageStatus');
+    if (img) img.src = dataUrl;
+    if (wrap) wrap.hidden = false;
+    if (statusEl) statusEl.textContent = '已添加配图，发布时会随帖子一起保存。';
+  }
+
+  /* 帖子配图：最长边 1200px、WebP/JPEG 压缩，data URL ≤ 430000 字符 */
+  function preparePostImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('empty')); return; }
+      if (file.size > 5 * 1024 * 1024) { reject(new Error('too_big')); return; }
+      if (!/^image\/(png|jpeg|webp)$/i.test(file.type || '')) { reject(new Error('bad_type')); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('read_fail')); };
+      fr.onload = function () {
+        var probe = new Image();
+        probe.onerror = function () { reject(new Error('decode_fail')); };
+        probe.onload = function () {
+          try {
+            var w0 = probe.naturalWidth || probe.width;
+            var h0 = probe.naturalHeight || probe.height;
+            if (!w0 || !h0) throw new Error('decode_fail');
+            function render(maxEdge, type, quality) {
+              var s = Math.min(1, maxEdge / Math.max(w0, h0));
+              var w = Math.max(1, Math.round(w0 * s));
+              var h = Math.max(1, Math.round(h0 * s));
+              var c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              var ctx = c.getContext('2d');
+              if (type === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); }
+              ctx.drawImage(probe, 0, 0, w, h);
+              return c.toDataURL(type, quality);
+            }
+            var out = render(1200, 'image/webp', 0.85);
+            if (out.length > 430000) out = render(900, 'image/webp', 0.8);
+            if (out.length > 430000) out = render(700, 'image/jpeg', 0.78);
+            if (out.length > 430000) throw new Error('too_large_after');
+            if (!/^data:image\/(png|jpeg|webp);base64,/.test(out)) throw new Error('encode_fail');
+            resolve(out);
+          } catch (e) {
+            reject(e instanceof Error ? e : new Error('encode_fail'));
+          }
+        };
+        probe.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function imageFileErrorText(err) {
+    var m = err && err.message;
+    if (m === 'too_big') return '图片太大了，请选择 5MB 以内的图片';
+    if (m === 'bad_type') return '只支持 PNG / JPG / WebP 图片';
+    if (m === 'too_large_after') return '图片压缩后仍然太大，请换一张图片';
+    if (m === 'decode_fail') return '无法解析这张图片，请换一张 PNG / JPG / WebP 图片';
+    return '图片处理失败，请换一张图片重试';
+  }
+
+  function openLightbox(src) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightbox.hidden = false;
+    document.documentElement.classList.add('modal-open');
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    lightboxImg.removeAttribute('src');
+    if (!document.querySelector('.modal:not([hidden])')) {
+      document.documentElement.classList.remove('modal-open');
+    }
+  }
+
   document.addEventListener('click', function (e) {
     var closer = e.target.closest ? e.target.closest('[data-modal-close]') : null;
     if (!closer) return;
     var m = closer.closest('.modal');
     if (m && m.id === 'postModal') closePostModal();
+    else if (m && m.id === 'imageLightbox') closeLightbox();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && modal && !modal.hidden) closePostModal();
+    if (e.key !== 'Escape') return;
+    if (modal && !modal.hidden) closePostModal();
+    if (lightbox && !lightbox.hidden) closeLightbox();
   });
 
   /* ---------- 帖子渲染 ---------- */
@@ -175,6 +272,15 @@
       var content = el('p', 'post-content');
       content.textContent = String(item.content || '');
       card.appendChild(content);
+
+      if (typeof item.image === 'string' && /^data:image\/(png|jpeg|webp);base64,/i.test(item.image)) {
+        var pic = el('img', 'post-card-image');
+        pic.src = item.image;
+        pic.alt = String(item.title || '帖子配图');
+        pic.loading = 'lazy';
+        pic.addEventListener('click', function () { openLightbox(item.image); });
+        card.appendChild(pic);
+      }
 
       frag.appendChild(card);
     });
@@ -294,7 +400,8 @@
     api.rpc('api_create_post', {
       p_token: api.getToken(),
       p_title: title,
-      p_content: content
+      p_content: content,
+      p_image: postImageData
     }).then(function (res) {
       if (res && res.ok) {
         closePostModal();
@@ -325,6 +432,25 @@
         counter.textContent = contentEl.value.length + ' / 2000';
       });
     }
+
+    var imgPick = document.getElementById('postImagePick');
+    var imgFile = document.getElementById('postImageFile');
+    if (imgPick && imgFile) {
+      imgPick.addEventListener('click', function () { imgFile.click(); });
+      imgFile.addEventListener('change', function () {
+        var f = imgFile.files && imgFile.files[0];
+        if (!f) return;
+        imgFile.value = '';
+        setErr('');
+        preparePostImage(f).then(function (dataUrl) {
+          showPostImage(dataUrl);
+        }).catch(function (err) {
+          setErr(imageFileErrorText(err));
+        });
+      });
+    }
+    var imgRemove = document.getElementById('postImageRemove');
+    if (imgRemove) imgRemove.addEventListener('click', resetPostImage);
   }
   listEl.addEventListener('click', onListClick);
 

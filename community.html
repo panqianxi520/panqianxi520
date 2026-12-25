@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/mods.css?v=20261229">
+  <link rel="stylesheet" href="assets/css/mods.css?v=20261230">
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/cloud-config.js?v=20261226" defer></script>
-  <script src="assets/js/auth.js?v=20261229" defer></script>
-  <script src="assets/js/community.js?v=20261229" defer></script>
+  <script src="assets/js/auth.js?v=20261230" defer></script>
+  <script src="assets/js/community.js?v=20261230" defer></script>
 </head>
 <body>
 
@@ -152,6 +152,20 @@
           <span class="field-label">正文 <em>*</em><span class="field-count" id="postContentCount">0 / 2000</span></span>
           <textarea class="field-input field-textarea" name="content" rows="7" maxlength="2000" placeholder="写点什么吧（5–2000 字）" required></textarea>
         </label>
+        <div class="icon-picker">
+          <span class="post-image-preview" id="postImagePreview" hidden>
+            <img id="postImagePreviewImg" alt="">
+            <button class="mini-btn mini-btn-ghost" type="button" id="postImageRemove">移除</button>
+          </span>
+          <div class="icon-picker-body">
+            <p class="field-label">配图（可选）</p>
+            <div class="icon-picker-actions">
+              <button class="mini-btn" type="button" id="postImagePick">上传图片</button>
+              <input id="postImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+            <p class="field-hint" id="postImageStatus">支持 PNG / JPG / WebP，≤ 5MB；自动缩小至最长边 1200px。</p>
+          </div>
+        </div>
         <button class="btn form-submit" type="submit">发布帖子</button>
       </form>
     </div>
@@ -190,6 +204,49 @@
         <p class="field-hint" id="profileNameHint">昵称 15 天内只能修改一次，且不能包含特殊符号。</p>
         <button class="btn form-submit" type="submit" id="profileNameSave">保存昵称</button>
       </form>
+    </div>
+  </div>
+
+  <!-- ===== 头像裁剪弹窗 ===== -->
+  <div class="modal" id="cropModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">个人资料</p>
+      <h2 id="cropModalTitle">裁剪头像</h2>
+      <p class="modal-lead">拖动图片调整位置，滑动缩放，选好尺寸后保存。</p>
+      <div class="crop-stage" id="cropStage">
+        <canvas id="cropCanvas" width="520" height="520"></canvas>
+      </div>
+      <p class="form-error" id="cropError" role="alert" hidden></p>
+      <div class="crop-controls">
+        <label class="field">
+          <span class="field-label">缩放 <span class="field-count" id="cropZoomVal">1.00×</span></span>
+          <input class="crop-range" id="cropZoom" type="range" min="1" max="3" step="0.02" value="1">
+        </label>
+        <label class="field">
+          <span class="field-label">头像尺寸</span>
+          <select class="field-input" id="cropSize">
+            <option value="96">96 × 96</option>
+            <option value="128" selected>128 × 128（推荐）</option>
+            <option value="160">160 × 160</option>
+            <option value="256">256 × 256</option>
+          </select>
+        </label>
+      </div>
+      <div class="crop-actions">
+        <button class="auth-btn auth-btn-ghost" type="button" id="cropCancel">取消</button>
+        <button class="btn" type="button" id="cropSave">保存头像</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 查看大图 ===== -->
+  <div class="modal modal-lightbox" id="imageLightbox" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="查看大图">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <img class="lightbox-img" id="lightboxImg" alt="">
     </div>
   </div>
 

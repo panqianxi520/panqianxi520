@@ -1842,3 +1842,125 @@ select.field-input {
     padding: 16px 18px 18px;
   }
 }
+
+/* ==========================================================================
+   11. 头像自定义裁剪 · 帖子配图 · 大图查看
+   ========================================================================== */
+.crop-stage {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 16px auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--pink-soft);
+  box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 6px var(--pink-line);
+  cursor: grab;
+  touch-action: none;
+}
+
+.crop-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.crop-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.crop-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.crop-range {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--pink-deep);
+  cursor: pointer;
+}
+
+.crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.crop-actions .btn {
+  width: auto;
+  padding: 11px 24px;
+}
+
+/* ---------- 帖子配图 ---------- */
+.post-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.post-image-preview[hidden] {
+  display: none !important;
+}
+
+.post-image-preview img {
+  display: block;
+  width: 120px;
+  height: 90px;
+  border: 1px solid var(--pink-line);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.post-card-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 460px;
+  margin-top: 14px;
+  border: 1px solid var(--pink-line);
+  border-radius: 14px;
+  cursor: zoom-in;
+}
+
+.modal-lightbox .modal-panel {
+  max-width: min(960px, 100vw);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: modal-fade 0.2s ease both;
+}
+
+.modal-lightbox .modal-close {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.4);
+}
+
+.lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  border-radius: 14px;
+}
+
+@media (max-width: 520px) {
+  .crop-stage {
+    width: 220px;
+    height: 220px;
+  }
+
+  .crop-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .post-image-preview img {
+    width: 88px;
+    height: 66px;
+  }
+}
