@@ -41,13 +41,14 @@
     duplicate_domain: '这个站点已经在列表里，或正在审核中',
     too_many_pending: '你同时待审核的站点最多 10 个，等管理员处理后再提交',
     not_found_or_processed: '这条投稿已被处理或不存在',
+    not_found: '这条投稿不存在或已被删除',
     invalid_action: '无效的操作',
     invalid_status: '无效的筛选条件'
   };
 
   var cloud = null;
   var cloudLoading = null;
-  var state = { token: '', user: null, pending: null };
+  var state = { token: '', user: null, pending: null, reviewStatus: 'pending' };
 
   /* ---------- 小工具 ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -707,24 +708,49 @@
     }).catch(function () { /* 角标失败不影响其他功能 */ });
   }
 
-  function reviewEmpty() {
+  var REVIEW_TAB_LABEL = { pending: '待审核', approved: '已通过', rejected: '未通过' };
+  var REVIEW_EMPTY = {
+    pending: ['暂时没有待审核的投稿', '用户提交站点后会出现在这里，点右上角「刷新」可重新读取。'],
+    approved: ['还没有已通过的社区站点', '在「待审核」里点「通过」后，站点会出现在这里，并展示在公开列表中。'],
+    rejected: ['没有未通过的投稿', '审核时点「不通过」的投稿会移到这里，可以在这里删除。']
+  };
+
+  function reviewEmpty(status) {
+    var info = REVIEW_EMPTY[status] || REVIEW_EMPTY.pending;
     var box = el('div', 'review-empty');
     var h = el('h3');
-    h.textContent = '暂时没有待审核的投稿';
+    h.textContent = info[0];
     var p = el('p');
-    p.textContent = '用户提交站点后会出现在这里，点右上角「刷新」可重新读取。';
+    p.textContent = info[1];
     box.appendChild(h);
     box.appendChild(p);
     return box;
   }
 
-  function renderReviewItems(items) {
+  function updateReviewTabs() {
+    $$('[data-review-status]').forEach(function (tab) {
+      var on = tab.getAttribute('data-review-status') === state.reviewStatus;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function makeReviewButton(label, cls, action, id) {
+    var b = el('button', cls);
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('data-review-action', action);
+    b.setAttribute('data-id', String(id));
+    return b;
+  }
+
+  function renderReviewItems(items, status) {
     var list = document.getElementById('reviewList');
     if (!list) return;
     clear(list);
 
     if (!items.length) {
-      list.appendChild(reviewEmpty());
+      list.appendChild(reviewEmpty(status));
       return;
     }
 
@@ -734,8 +760,8 @@
       var top = el('div', 'review-item-top');
       var h = el('h3');
       h.textContent = String(item.name || '');
-      var st = el('span', 'review-status');
-      st.textContent = '待审核';
+      var st = el('span', 'review-status is-' + status);
+      st.textContent = REVIEW_TAB_LABEL[status] || '';
       top.appendChild(h);
       top.appendChild(st);
 
@@ -781,18 +807,11 @@
       }
 
       var actions = el('div', 'review-actions');
-      var ok = el('button', 'btn');
-      ok.type = 'button';
-      ok.textContent = '通过';
-      ok.setAttribute('data-review-action', 'approve');
-      ok.setAttribute('data-id', String(item.id));
-      var no = el('button', 'btn btn-ghost');
-      no.type = 'button';
-      no.textContent = '不通过';
-      no.setAttribute('data-review-action', 'reject');
-      no.setAttribute('data-id', String(item.id));
-      actions.appendChild(ok);
-      actions.appendChild(no);
+      if (status === 'pending') {
+        actions.appendChild(makeReviewButton('通过', 'btn', 'approve', item.id));
+        actions.appendChild(makeReviewButton('不通过', 'btn btn-ghost', 'reject', item.id));
+      }
+      actions.appendChild(makeReviewButton('删除', 'btn btn-danger', 'delete', item.id));
       card.appendChild(actions);
 
       list.appendChild(card);
@@ -803,14 +822,16 @@
     var list = document.getElementById('reviewList');
     var summary = document.getElementById('reviewSummary');
     if (!list) return;
+    var status = state.reviewStatus || 'pending';
+    var label = REVIEW_TAB_LABEL[status] || '待审核';
 
-    if (summary) summary.textContent = '正在读取待审核投稿…';
+    if (summary) summary.textContent = '正在读取' + label + '投稿…';
     clear(list);
     var loading = el('div', 'review-loading');
     loading.textContent = '加载中…';
     list.appendChild(loading);
 
-    rpc('api_admin_list', { p_token: state.token, p_status: 'pending' }).then(function (res) {
+    rpc('api_admin_list', { p_token: state.token, p_status: status }).then(function (res) {
       if (!res || !res.ok) {
         if (res && res.error === 'unauthenticated') { sessionExpired(); return; }
         if (res && res.error === 'forbidden') { closeModal('reviewModal'); toast('没有审核权限'); return; }
@@ -824,10 +845,12 @@
         return;
       }
       var items = Array.isArray(res.items) ? res.items : [];
-      state.pending = items.length;
-      updateBadge();
-      if (summary) summary.textContent = items.length ? ('待审核 ' + items.length + ' 条') : '待审核 0 条';
-      renderReviewItems(items);
+      if (status === 'pending') {
+        state.pending = items.length;
+        updateBadge();
+      }
+      if (summary) summary.textContent = label + ' ' + items.length + ' 条';
+      renderReviewItems(items, status);
     }).catch(function () {
       if (summary) summary.textContent = '';
       clear(list);
@@ -841,7 +864,16 @@
 
   function openReview() {
     if (!state.user || state.user.role !== 'admin') { toast('只有站长可以审核'); return; }
+    state.reviewStatus = 'pending';
+    updateReviewTabs();
     openModal('reviewModal');
+    loadReviewList();
+  }
+
+  function selectReviewStatus(status) {
+    if (!REVIEW_TAB_LABEL[status]) return;
+    state.reviewStatus = status;
+    updateReviewTabs();
     loadReviewList();
   }
 
@@ -859,13 +891,38 @@
     var id = Number(btn.getAttribute('data-id'));
     if (!id) return;
 
+    /* 删除需二次确认：第一次点击把按钮变成「确认删除」，4 秒内再点一次才真正删除 */
+    if (action === 'delete' && !btn._armed) {
+      btn._armed = true;
+      btn.classList.add('is-armed');
+      btn.textContent = '确认删除';
+      btn._resetTimer = setTimeout(function () {
+        if (!btn.isConnected) return;
+        btn._armed = false;
+        btn.classList.remove('is-armed');
+        btn.textContent = '删除';
+      }, 4000);
+      return;
+    }
+    if (action === 'delete') clearTimeout(btn._resetTimer);
+
     itemEl._busy = true;
     setReviewItemDisabled(itemEl, true);
 
-    rpc('api_admin_review', { p_token: state.token, p_id: id, p_action: action }).then(function (res) {
+    var endpoint = action === 'delete' ? 'api_admin_delete' : 'api_admin_review';
+    var args = action === 'delete'
+      ? { p_token: state.token, p_id: id }
+      : { p_token: state.token, p_id: id, p_action: action };
+
+    rpc(endpoint, args).then(function (res) {
       if (res && res.ok) {
-        toast(action === 'approve' ? '已通过，站点已显示在列表中' : '已设为不通过，不会显示', 'ok');
-        if (action === 'approve') loadApprovedSites();
+        if (action === 'delete') {
+          toast('已删除，公开列表中已移除', 'ok');
+          if (state.reviewStatus === 'approved') loadApprovedSites();
+        } else {
+          toast(action === 'approve' ? '已通过，站点已显示在列表中' : '已设为不通过，不会显示', 'ok');
+          if (action === 'approve') loadApprovedSites();
+        }
         loadReviewList();
         return;
       }
@@ -875,8 +932,19 @@
         loadReviewList();
         return;
       }
+      if (res && res.error === 'not_found') {
+        toast('这条投稿已不存在');
+        if (state.reviewStatus === 'approved') loadApprovedSites();
+        loadReviewList();
+        return;
+      }
       itemEl._busy = false;
       setReviewItemDisabled(itemEl, false);
+      if (action === 'delete') {
+        btn._armed = false;
+        btn.classList.remove('is-armed');
+        btn.textContent = '删除';
+      }
       toast(errText(res && res.error));
     }).catch(function () {
       itemEl._busy = false;
@@ -939,6 +1007,13 @@
 
     var reviewList = document.getElementById('reviewList');
     if (reviewList) reviewList.addEventListener('click', onReviewClick);
+
+    $$('[data-review-status]').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        if (!state.user || state.user.role !== 'admin') return;
+        selectReviewStatus(tab.getAttribute('data-review-status'));
+      });
+    });
 
     var refresh = document.getElementById('reviewRefresh');
     if (refresh) refresh.addEventListener('click', function () {

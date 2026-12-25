@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/mods.css?v=20261226">
+  <link rel="stylesheet" href="assets/css/mods.css?v=20261227">
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/sites.js?v=20261226" defer></script>
   <script src="assets/js/cloud-config.js?v=20261226" defer></script>
-  <script src="assets/js/auth.js?v=20261226" defer></script>
+  <script src="assets/js/auth.js?v=20261227" defer></script>
 </head>
 <body>
 
@@ -734,6 +734,11 @@
           <h2 id="reviewModalTitle">社区投稿审核</h2>
         </div>
         <button class="auth-btn" id="reviewRefresh" type="button">刷新</button>
+      </div>
+      <div class="review-tabs" role="tablist" aria-label="按审核状态筛选">
+        <button class="review-tab is-active" type="button" role="tab" aria-selected="true" data-review-status="pending">待审核</button>
+        <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="approved">已通过</button>
+        <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-status="rejected">未通过</button>
       </div>
       <p class="review-summary" id="reviewSummary" role="status" aria-live="polite">正在读取…</p>
       <div class="review-list" id="reviewList"></div>

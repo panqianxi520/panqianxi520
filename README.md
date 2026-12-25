@@ -52,6 +52,7 @@
 - 站长管理员登录后，页头出现「**审核**」按钮（带待审核数量角标）：弹窗里逐条「通过 / 不通过」。
   - 通过 → `approved`，立即作为「社区收录」卡片出现在列表里（可被搜索、按分类筛选）。
   - 不通过 → `rejected`，不显示。
+  - 审核弹窗顶部可切换 **待审核 / 已通过 / 未通过** 三个标签；每条投稿都带「删除」（点一次变「确认删除」，4 秒内再点一次才真正删除，防误触）。删除后公开列表同步移除，同域名可重新提交。
 
 ### 数据结构（WorkBuddy 云数据库 · PostgreSQL）
 
@@ -60,12 +61,12 @@
 | `app_users` | 用户：`username`（唯一，忽略大小写）、`display_name`、`password_hash`（pgcrypto bcrypt）、`role`（`user` / `admin`） |
 | `app_sessions` | 会话：`token_hash`（只存 SHA-256）、`user_id`、`expires_at`（30 天） |
 | `site_submissions` | 投稿：`name`、`url`、`domain`（去 www、小写，pending/approved 期间唯一）、`description`、`category`、`tags[]`、`status`、`submitted_by`、`reviewed_by`、`reviewed_at` |
-| RPC | `api_register` `api_login` `api_logout` `api_me` `api_list_sites` `api_submit_site` `api_admin_list` `api_admin_review` |
+| RPC | `api_register` `api_login` `api_logout` `api_me` `api_list_sites` `api_submit_site` `api_admin_list` `api_admin_review` `api_admin_delete` |
 
 - 三张表全部开启 RLS，且**不向 `anon` / `authenticated` 授予任何表权限**；浏览器无法直接读写表，只能调用受控的 `SECURITY DEFINER` 函数。
 - 审核权限在服务端校验：`api_admin_*` 内部校验会话对应的 `role = 'admin'`，普通用户调用返回 `forbidden`。
 - 密码只在数据库内做 bcrypt 校验；浏览器只保存登录后签发的 64 位随机会话令牌（localStorage）。
-- 站长账号初始化方式：在云数据库执行 `INSERT INTO app_users(username, display_name, password_hash, role) VALUES ('QiXueSuWanGui', '祈雪诉晚归', crypt('你的密码', gen_salt('bf', 10)), 'admin')`。
+- 站长账号初始化方式：在云数据库执行 `INSERT INTO app_users(username, display_name, password_hash, role) VALUES ('你的站长用户名', '站长昵称', crypt('你的密码', gen_salt('bf', 10)), 'admin')`。站长账号与密码由站长本人保管，不要写进仓库或公开页面。
 
 ### 前端
 

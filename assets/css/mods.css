@@ -1179,3 +1179,81 @@ select.field-input {
     height: 28px;
   }
 }
+
+/* ==========================================================================
+   8. 审核状态切换（待审核 / 已通过 / 未通过）与删除按钮
+   ========================================================================== */
+.review-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin: 2px 0 8px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+}
+
+.review-tab {
+  padding: 7px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.review-tab:hover {
+  color: var(--ink);
+}
+
+.review-tab.is-active {
+  background: #FFFFFF;
+  color: var(--ink);
+  box-shadow: 0 6px 14px -10px rgba(150, 80, 100, 0.6);
+}
+
+.review-status.is-approved {
+  background: #E6F2EA;
+  color: #2F5D4A;
+}
+
+.review-status.is-rejected {
+  background: #EFEAEC;
+  color: #6B5F65;
+}
+
+.btn-danger {
+  border-color: #ECC3CC;
+  background: #FFFFFF;
+  color: #A9445C;
+  box-shadow: none;
+}
+
+.btn-danger:hover {
+  border-color: #D98A9C;
+  background: #FFF1F4;
+  box-shadow: none;
+}
+
+.btn-danger.is-armed {
+  border-color: #A9445C;
+  background: #A9445C;
+  color: #FFFFFF;
+}
+
+.btn-danger.is-armed:hover {
+  border-color: #A9445C;
+  background: #A9445C;
+}
+
+@media (max-width: 520px) {
+  .review-tab {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+}
