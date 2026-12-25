@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社区 · 游戏百科</title>
+  <meta name="description" content="游戏百科社区：登录即可发帖交流 MOD 与游戏心得，作者可删自己的帖子，站长可管理全部帖子。">
+  <meta name="theme-color" content="#FFC0CB">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/mods.css?v=20261229">
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/cloud-config.js?v=20261226" defer></script>
+  <script src="assets/js/auth.js?v=20261229" defer></script>
+  <script src="assets/js/community.js?v=20261229" defer></script>
+</head>
+<body>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        游戏百科
+      </a>
+
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="index.html#mods">mod与修改器</a>
+        <a class="is-active" href="community.html">社区</a>
+        <a href="index.html#works">词条</a>
+        <a href="index.html#services">栏目</a>
+        <a href="index.html#contact">联系</a>
+      </nav>
+
+      <div class="auth-bar" id="authBar">
+        <button class="auth-btn" type="button" data-action="login">登录 / 注册</button>
+      </div>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="hero page-hero">
+      <div class="wrap">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">社区</p>
+          <h1>MOD 玩家的<br><span class="mark">交流角</span></h1>
+          <p class="lead">
+            分享你刚发现的模组、整合包、安装心得，或者单纯聊聊最近在玩什么。
+            登录后即可发帖；自己发的帖子可在右上角「⋯」删除，站长也可管理全部帖子。
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="#board">看看帖子</a>
+            <a class="btn btn-ghost" href="index.html#mods">← 返回 mod与修改器</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="board">
+      <div class="wrap">
+        <div class="board-toolbar reveal">
+          <div>
+            <h2>最新帖子</h2>
+            <p class="board-count" id="postCount" role="status" aria-live="polite">正在读取…</p>
+          </div>
+          <button class="btn" id="newPostBtn" type="button">发帖</button>
+        </div>
+
+        <div class="post-list" id="postList">
+          <div class="review-loading">正在读取帖子…</div>
+        </div>
+
+        <div class="review-empty" id="postEmpty" hidden>
+          <h3>还没有帖子</h3>
+          <p>点右上角「发帖」写下第一条吧，登录就能参与。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== 登录 / 注册弹窗 ===== -->
+  <div class="modal" id="authModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">账号</p>
+      <h2 id="authModalTitle">登录游戏百科</h2>
+      <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+        <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-auth-tab="login">登录</button>
+        <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-tab="register">注册</button>
+      </div>
+      <p class="form-error" id="authError" role="alert" hidden></p>
+
+      <form class="form" id="loginForm" novalidate>
+        <label class="field">
+          <span class="field-label">用户名</span>
+          <input class="field-input" name="username" type="text" autocomplete="username" maxlength="20" placeholder="输入用户名" required>
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input class="field-input" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="输入密码" required>
+        </label>
+        <p class="field-hint">注册后可以在社区发帖、收录 MOD 站点；站长登录后有管理入口。</p>
+        <button class="btn form-submit" type="submit">登录</button>
+      </form>
+
+      <form class="form" id="registerForm" novalidate hidden>
+        <label class="field">
+          <span class="field-label">用户名</span>
+          <input class="field-input" name="username" type="text" autocomplete="username" maxlength="20" placeholder="3–20 位字母、数字或下划线" required>
+        </label>
+        <label class="field">
+          <span class="field-label">显示昵称</span>
+          <input class="field-input" name="displayName" type="text" autocomplete="nickname" maxlength="16" placeholder="中文 / 字母 / 数字，1–16 位" required>
+        </label>
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input class="field-input" name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="至少 6 位" required>
+        </label>
+        <button class="btn form-submit" type="submit">注册并登录</button>
+      </form>
+
+      <p class="modal-tip">昵称不能包含特殊符号，且 15 天内只能修改一次（可在「个人资料」里上传头像与修改昵称）。</p>
+    </div>
+  </div>
+
+  <!-- ===== 发帖弹窗 ===== -->
+  <div class="modal" id="postModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">社区</p>
+      <h2 id="postModalTitle">发个新帖</h2>
+      <p class="modal-lead">聊聊模组、整合包、安装心得或游戏问题；请友善交流，不发布广告与侵权内容。</p>
+      <p class="form-error" id="postError" role="alert" hidden></p>
+
+      <form class="form" id="postForm" novalidate>
+        <label class="field">
+          <span class="field-label">标题 <em>*</em></span>
+          <input class="field-input" name="title" type="text" maxlength="60" placeholder="2–60 个字" required>
+        </label>
+        <label class="field">
+          <span class="field-label">正文 <em>*</em><span class="field-count" id="postContentCount">0 / 2000</span></span>
+          <textarea class="field-input field-textarea" name="content" rows="7" maxlength="2000" placeholder="写点什么吧（5–2000 字）" required></textarea>
+        </label>
+        <button class="btn form-submit" type="submit">发布帖子</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 个人资料弹窗 ===== -->
+  <div class="modal" id="profileModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">个人资料</p>
+      <h2 id="profileModalTitle">我的资料</h2>
+      <p class="form-error" id="profileError" role="alert" hidden></p>
+
+      <div class="profile-top">
+        <span class="profile-avatar" id="profileAvatarPreview" aria-hidden="true">
+          <img id="profileAvatarImg" alt="" hidden>
+          <span class="profile-avatar-fallback" id="profileAvatarFallback">?</span>
+        </span>
+        <div class="profile-avatar-side">
+          <p class="profile-username">用户名：<strong id="profileUsername">—</strong></p>
+          <div class="icon-picker-actions">
+            <button class="mini-btn" type="button" id="profileAvatarBtn">上传头像</button>
+            <button class="mini-btn mini-btn-ghost" type="button" id="profileAvatarClear" hidden>恢复默认</button>
+            <input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <p class="field-hint">支持 PNG / JPG / WebP，≤ 2MB，自动裁成 128px 方图。</p>
+        </div>
+      </div>
+
+      <form class="form" id="profileNameForm" novalidate>
+        <label class="field">
+          <span class="field-label">昵称</span>
+          <input class="field-input" name="displayName" id="profileDisplayName" type="text" maxlength="16" placeholder="中文 / 字母 / 数字，1–16 位" required>
+        </label>
+        <p class="field-hint" id="profileNameHint">昵称 15 天内只能修改一次，且不能包含特殊符号。</p>
+        <button class="btn form-submit" type="submit" id="profileNameSave">保存昵称</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© <span data-year>2026</span> 游戏百科 · 保留所有权利</p>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+</body>
+</html>

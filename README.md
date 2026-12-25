@@ -12,25 +12,27 @@
 
 ```
 .
-├── index.html                 首页（首页 / mod与修改器 / 词条 / 栏目 / 联系）
+├── index.html                 首页（首页 / mod与修改器 / 社区 / 词条 / 栏目 / 联系）
 ├── mods.html                  MOD 站点集合页（18 个站点 + 搜索 + 分类筛选 + 登录/投稿/审核弹窗）
+├── community.html             社区页（登录用户可发帖；作者或站长可从帖子右上角 ⋯ 删除）
 ├── cloud-bridge.html          云服务通信桥（自包含：内联 SDK 与公开配置，只响应白名单来源）
 ├── 404.html                   404 页（样式内联，任意路径都正常显示）
 ├── CNAME                      GitHub Pages 自定义域名：qixuesuwangui.dpdns.org
 ├── _headers                   响应头（Cloudflare Pages 用；GitHub Pages 忽略）
 ├── robots.txt                 抓取规则 + sitemap 地址
-├── sitemap.xml                站点地图（首页 + mods.html）
+├── sitemap.xml                站点地图（首页 / mods.html / community.html）
 ├── favicon.svg                站点图标
 ├── README.md                  本文件
 └── assets
     ├── css
     │   ├── style.css          全站样式，配色变量在文件顶部 :root
-    │   └── mods.css           mods.html 专用样式（搜索、筛选、站点卡片、账号与弹窗）
+    │   └── mods.css           mods.html 与 community.html 的专用样式（搜索、卡片、账号与弹窗、社区帖子）
     ├── js
     │   ├── main.js            公共交互（进度条 / 菜单 / reveal / 回顶 / 年份）
     │   ├── sites.js           mods.html 搜索 + 分类筛选；refresh() 供动态卡片重建索引
     │   ├── cloud-config.js    云服务公开配置（endpoint / publishableKey / bridgeSharecode）
-    │   └── auth.js            账号、投稿、审核逻辑（经云数据库 RPC）
+    │   ├── auth.js            跨页账号核心：登录/注册、个人资料、红底角标、投稿/审核/申诉（mods.html）
+    │   └── community.js       community.html 帖子列表 / 发帖 / ⋯ 删除
     ├── vendor
     │   └── workbuddy-cloud-sdk.global.js   官方云服务 SDK（IIFE 构建的本地副本）
     └── img/sites/             各站点原版图标（本地化，文件名 = 卡片 slug）
@@ -49,30 +51,38 @@
 
 - 任何访客都能看站点列表；**注册 / 登录后**即可点击列表末尾的「收录更多」卡片提交新的 MOD 站点。
 - 新提交状态为 `pending`（待审核）：不会公开显示，也不会被搜索到。
-- 站长管理员登录后，页头出现「**审核**」按钮（带待审核数量角标）：弹窗里逐条「通过 / 不通过」。
+- 站长管理员登录后，页头出现「**审核**」按钮（有**红底白描数字角标**：待审核 + 待复审数量，每 30 秒自动刷新，新投稿/申诉会及时亮起）：弹窗里逐条「通过 / 不通过」。
   - 通过 → `approved`，立即作为「社区收录」卡片出现在列表里（可被搜索、按分类筛选）。
   - 不通过 → `rejected`，不显示。
   - 审核弹窗顶部可切换 **待审核 / 申诉复审 / 已通过 / 未通过** 四个标签；每条投稿都带「删除」（点一次变「确认删除」，4 秒内再点一次才真正删除，防误触）。删除后公开列表同步移除，同域名可重新提交。
   - 投稿弹窗填好站点网址后，**自动获取原站图标**并预览（预览方块 56px，像桌面图标一样大小）；也可点「上传自己的图标」选本地 PNG / JPG / WebP / ICO（≤2MB，自动裁成 128px 方图存库，可点「恢复自动获取」换回）。审核卡片、公开卡片优先显示上传的图标。
   - 被「未通过」的投稿：作者点页头「我的投稿」，在未通过的卡片里写申诉理由（5–200 字）提交 → 状态变为 `appealed`（申诉中）；站长在「申诉复审」标签里点「通过」→ `approved` 并公开显示，点「不通过」→ 回到 `rejected`。每条投稿最多申诉 3 次（服务端限制）。
 
+### 个人资料与社区
+
+- 点击页头的头像/昵称区打开「个人资料」：可上传头像（PNG / JPG / WebP / ICO，≤2MB，自动裁成 128px 方图，头像显示在页头与社区帖子中）或恢复默认；可修改昵称，但**只能包含中文、字母、数字（1–16 位，不含特殊符号与空格），15 天内只能修改一次**（冷却时间存服务端，弹窗显示下次可修改时间并禁用输入）。
+- 「社区」栏目位于导航「mod与修改器」之后（`community.html`）：登录用户可发帖（标题 2–60 字，正文 5–2000 字，每人每天最多 30 帖）；帖子右上角「⋯」里有「删除帖子」（点一次变「确认删除」防误触），作者可删自己的帖子，站长可删任意帖子。
+
 ### 数据结构（WorkBuddy 云数据库 · PostgreSQL）
 
 | 对象 | 说明 |
 |---|---|
-| `app_users` | 用户：`username`（唯一，忽略大小写）、`display_name`、`password_hash`（pgcrypto bcrypt）、`role`（`user` / `admin`） |
+| `app_users` | 用户：`username`（唯一，忽略大小写）、`display_name`（中文/字母/数字 1–16）、`password_hash`（pgcrypto bcrypt）、`avatar_data`（头像 data URL，可空）、`display_name_updated_at`（昵称上次修改时间，15 天冷却）、`role`（`user` / `admin`） |
 | `app_sessions` | 会话：`token_hash`（只存 SHA-256）、`user_id`、`expires_at`（30 天） |
 | `site_submissions` | 投稿：`name`、`url`、`domain`（去 www、小写，pending/approved/appealed 期间唯一）、`description`、`category`、`tags[]`、`icon_data`（上传的自定义图标 data URL，可空）、`status`（pending/approved/rejected/appealed）、`appeal_reason`、`appeal_count`、`appealed_at`、`submitted_by`、`reviewed_by`、`reviewed_at` |
-| RPC | `api_register` `api_login` `api_logout` `api_me` `api_list_sites` `api_submit_site`（7 参数带 `p_icon`；旧 6 参数重载保留兼容） `api_my_submissions` `api_appeal_submit` `api_admin_list`（支持 `appealed` / `all`） `api_admin_review`（待审核与申诉中都可审） `api_admin_delete` |
+| `community_posts` | 社区帖子：`user_id`、`title`、`content`、`created_at` |
+| RPC | `api_register` `api_login` `api_logout` `api_me` `api_update_profile` `api_update_avatar` `api_list_sites` `api_submit_site`（7 参数带 `p_icon`；旧 6 参数重载保留兼容） `api_my_submissions` `api_appeal_submit` `api_admin_list`（支持 `appealed` / `all`） `api_admin_review`（待审核与申诉中都可审） `api_admin_delete` `api_list_posts` `api_create_post` `api_delete_post` |
 
-- 三张表全部开启 RLS，且**不向 `anon` / `authenticated` 授予任何表权限**；浏览器无法直接读写表，只能调用受控的 `SECURITY DEFINER` 函数。
+- 四张表全部开启 RLS，且**不向 `anon` / `authenticated` 授予任何表权限**；浏览器无法直接读写表，只能调用受控的 `SECURITY DEFINER` 函数。
 - 审核权限在服务端校验：`api_admin_*` 内部校验会话对应的 `role = 'admin'`，普通用户调用返回 `forbidden`。
 - 密码只在数据库内做 bcrypt 校验；浏览器只保存登录后签发的 64 位随机会话令牌（localStorage）。
 - 站长账号初始化方式：在云数据库执行 `INSERT INTO app_users(username, display_name, password_hash, role) VALUES ('你的站长用户名', '站长昵称', crypt('你的密码', gen_salt('bf', 10)), 'admin')`。站长账号与密码由站长本人保管，不要写进仓库或公开页面。
 
 ### 前端
 
-- `assets/js/auth.js`：页头账号区、登录/注册弹窗、投稿弹窗（含图标预览/上传）、审核弹窗、我的投稿与申诉弹窗；社区收录卡片加入网格后调用 `window.GameWikiSites.refresh()`，让搜索与分类把新卡片一起算进去。
+- `assets/js/auth.js`：跨 `mods.html` 与 `community.html` 共用的账号核心 —— 页头账号区（含头像/昵称入口、红底白描待审角标）、登录/注册弹窗、个人资料弹窗；在站点页还包含投稿弹窗（图标预览/上传）、审核弹窗、我的投稿与申诉弹窗。对外暴露 `window.GameWikiAuth`（`rpc` / `getUser` / `onChange` / `toast` / `openAuth`）供社区页复用；社区收录卡片加入网格后调用 `window.GameWikiSites.refresh()`，让搜索与分类把新卡片一起算进去。
+- `assets/js/community.js`：社区帖子列表、发帖弹窗、右上角「⋯」菜单与二次确认删除；作者与站长可删，其它用户不显示「⋯」。
+- 头像上传与个人资料：复用 `prepareIconFile()` 裁成 128×128 PNG（过大降 WebP/96/64），以 data URL 存 `avatar_data`；昵称改动写 `display_name_updated_at`，服务端拒绝 15 天内再次修改（`name_cooldown` 并返回 `next_change_at`），前端展示下次可修改时间并禁用输入。
 - 站点图标共用 `createLogoTile(name, domain, icon)`：有上传的 `icon_data` 直接显示；否则先请求 `https://<域名>/favicon.ico`（原站原图），失败改用 `favicon.im`，都失败回退到首字母色块。投稿弹窗里的自动预览走同一顺序。
 - 投稿图标上传：前端用 canvas 居中裁成 128×128 PNG（超过约 130KB 依次降级 WebP / 96 / 64），以 `data:image/*;base64` 存入 `icon_data`（服务端校验类型白名单与长度上限 160000）；公开卡片的 56px 图标块直接显示它。
 - 列表请求带递增序号（`sitesLoadSeq` / `reviewLoadSeq` / `mySubsLoadSeq` / `pendingSeq`），快速切标签或连续操作时旧响应不会覆盖新列表。

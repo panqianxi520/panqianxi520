@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/mods.css?v=20261228">
+  <link rel="stylesheet" href="assets/css/mods.css?v=20261229">
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/sites.js?v=20261226" defer></script>
   <script src="assets/js/cloud-config.js?v=20261226" defer></script>
-  <script src="assets/js/auth.js?v=20261228" defer></script>
+  <script src="assets/js/auth.js?v=20261229" defer></script>
 </head>
 <body>
 
@@ -28,6 +28,7 @@
       <nav class="nav" id="nav" aria-label="主导航">
         <a href="index.html">首页</a>
         <a class="is-active" href="index.html#mods">mod与修改器</a>
+        <a href="community.html">社区</a>
         <a href="index.html#works">词条</a>
         <a href="index.html#services">栏目</a>
         <a href="index.html#contact">联系</a>
@@ -665,7 +666,7 @@
         </label>
         <label class="field">
           <span class="field-label">显示昵称</span>
-          <input class="field-input" name="displayName" type="text" autocomplete="nickname" maxlength="20" placeholder="展示给其他玩家的名字" required>
+          <input class="field-input" name="displayName" type="text" autocomplete="nickname" maxlength="16" placeholder="中文 / 字母 / 数字，1–16 位" required>
         </label>
         <label class="field">
           <span class="field-label">密码</span>
@@ -776,6 +777,42 @@
       <p class="review-summary" id="mySubsSummary" role="status" aria-live="polite">正在读取…</p>
       <div class="review-list" id="mySubsList"></div>
       <p class="modal-tip">投稿被「未通过」后可以在这里写申诉理由，站长会在「申诉复审」里重新决定是否通过；每条投稿最多申诉 3 次。</p>
+    </div>
+  </div>
+
+  <!-- ===== 个人资料弹窗 ===== -->
+  <div class="modal" id="profileModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">×</button>
+      <p class="eyebrow">个人资料</p>
+      <h2 id="profileModalTitle">我的资料</h2>
+      <p class="form-error" id="profileError" role="alert" hidden></p>
+
+      <div class="profile-top">
+        <span class="profile-avatar" id="profileAvatarPreview" aria-hidden="true">
+          <img id="profileAvatarImg" alt="" hidden>
+          <span class="profile-avatar-fallback" id="profileAvatarFallback">?</span>
+        </span>
+        <div class="profile-avatar-side">
+          <p class="profile-username">用户名：<strong id="profileUsername">—</strong></p>
+          <div class="icon-picker-actions">
+            <button class="mini-btn" type="button" id="profileAvatarBtn">上传头像</button>
+            <button class="mini-btn mini-btn-ghost" type="button" id="profileAvatarClear" hidden>恢复默认</button>
+            <input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <p class="field-hint">支持 PNG / JPG / WebP，≤ 2MB，自动裁成 128px 方图。</p>
+        </div>
+      </div>
+
+      <form class="form" id="profileNameForm" novalidate>
+        <label class="field">
+          <span class="field-label">昵称</span>
+          <input class="field-input" name="displayName" id="profileDisplayName" type="text" maxlength="16" placeholder="中文 / 字母 / 数字，1–16 位" required>
+        </label>
+        <p class="field-hint" id="profileNameHint">昵称 15 天内只能修改一次，且不能包含特殊符号。</p>
+        <button class="btn form-submit" type="submit" id="profileNameSave">保存昵称</button>
+      </form>
     </div>
   </div>
 

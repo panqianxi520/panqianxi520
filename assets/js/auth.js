@@ -8,7 +8,9 @@
   'use strict';
 
   var cfg = window.GAME_WIKI_CLOUD_CONFIG;
-  if (!cfg || !document.getElementById('siteGrid')) return;
+  if (!cfg) return;
+  /* 本文件同时供 mods.html 与 community.html 使用；站点页专属的投稿/审核/我的投稿只在存在站点列表时启用 */
+  var hasSiteUI = !!document.getElementById('siteGrid');
 
   var TOKEN_KEY = 'gw_auth_token_v1';
   var SDK_URLS = [
@@ -28,7 +30,9 @@
   var ERROR_TEXT = {
     invalid_username: '用户名需为 3–20 位字母、数字或下划线',
     username_taken: '这个用户名已经被使用，换一个试试',
-    invalid_display_name: '昵称请填写 1–20 个字符',
+    invalid_display_name: '昵称只能包含中文、字母、数字，长度 1–16 位',
+    name_cooldown: '昵称 15 天内只能修改一次，请到时间后再试',
+    invalid_avatar: '头像必须是 PNG / JPG / WebP 图片',
     invalid_password: '密码长度需在 6–64 位之间',
     invalid_credentials: '用户名或密码不对，请重新输入',
     unauthenticated: '登录状态已失效，请重新登录',
@@ -99,7 +103,7 @@
   }
 
   /* ---------- 弹窗 ---------- */
-  var MODAL_IDS = ['authModal', 'submitModal', 'reviewModal', 'mySubsModal'];
+  var MODAL_IDS = ['authModal', 'submitModal', 'reviewModal', 'mySubsModal', 'profileModal'];
   function openModal(id) {
     var m = document.getElementById(id);
     if (!m) return;
@@ -335,42 +339,55 @@
   }
 
   /* ---------- 页头账号区 + “收录更多”卡片 ---------- */
+  var authChangeHandlers = [];
+
   function updateAuthUI() {
     var bar = document.getElementById('authBar');
     if (bar) {
       clear(bar);
       if (state.user) {
-        var chip = el('span', 'auth-user');
-        chip.title = state.user.username || '';
+        var chip = el('button', 'auth-user');
+        chip.type = 'button';
+        chip.setAttribute('data-action', 'profile');
+        chip.title = '个人资料';
         var av = el('span', 'auth-avatar');
         av.setAttribute('aria-hidden', 'true');
-        av.textContent = firstChar(state.user.display_name || state.user.username);
+        if (typeof state.user.avatar === 'string' && /^data:image\/(png|jpeg|webp);base64,/i.test(state.user.avatar)) {
+          var avImg = el('img');
+          avImg.alt = '';
+          avImg.src = state.user.avatar;
+          av.appendChild(avImg);
+        } else {
+          av.textContent = firstChar(state.user.display_name || state.user.username);
+        }
         var nm = el('span', 'auth-name');
         nm.textContent = state.user.display_name || state.user.username;
         chip.appendChild(av);
         chip.appendChild(nm);
         bar.appendChild(chip);
 
-        var mine = el('button', 'auth-btn auth-btn-mine');
-        mine.type = 'button';
-        mine.setAttribute('data-action', 'mysubs');
-        mine.title = '我的投稿与申诉';
-        var mineLong = el('span', 'auth-hide-sm');
-        mineLong.textContent = '我的';
-        mine.appendChild(mineLong);
-        mine.appendChild(document.createTextNode('投稿'));
-        bar.appendChild(mine);
+        if (hasSiteUI) {
+          var mine = el('button', 'auth-btn auth-btn-mine');
+          mine.type = 'button';
+          mine.setAttribute('data-action', 'mysubs');
+          mine.title = '我的投稿与申诉';
+          var mineLong = el('span', 'auth-hide-sm');
+          mineLong.textContent = '我的';
+          mine.appendChild(mineLong);
+          mine.appendChild(document.createTextNode('投稿'));
+          bar.appendChild(mine);
 
-        if (state.user.role === 'admin') {
-          var rb = el('button', 'auth-btn auth-btn-admin');
-          rb.type = 'button';
-          rb.setAttribute('data-action', 'review');
-          rb.appendChild(document.createTextNode('审核'));
-          var badge = el('span', 'auth-badge');
-          badge.id = 'reviewBadge';
-          badge.hidden = true;
-          rb.appendChild(badge);
-          bar.appendChild(rb);
+          if (state.user.role === 'admin') {
+            var rb = el('button', 'auth-btn auth-btn-admin');
+            rb.type = 'button';
+            rb.setAttribute('data-action', 'review');
+            rb.appendChild(document.createTextNode('审核'));
+            var badge = el('span', 'auth-badge');
+            badge.id = 'reviewBadge';
+            badge.hidden = true;
+            rb.appendChild(badge);
+            bar.appendChild(rb);
+          }
         }
 
         var out = el('button', 'auth-btn auth-btn-ghost');
@@ -388,6 +405,9 @@
     }
     updateBadge();
     updateAddCard();
+    authChangeHandlers.forEach(function (fn) {
+      try { fn(state.user); } catch (e) { /* ignore */ }
+    });
   }
 
   function updateBadge() {
@@ -505,7 +525,10 @@
     var display = (form.elements.displayName.value || '').trim();
     var password = form.elements.password.value || '';
     if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { setAuthError('用户名需为 3–20 位字母、数字或下划线'); return; }
-    if (display.length < 1 || display.length > 20) { setAuthError('昵称请填写 1–20 个字符'); return; }
+    if (display.length < 1 || display.length > 16 || !/^[A-Za-z0-9\u4e00-\u9fa5]+$/.test(display)) {
+      setAuthError('昵称只能包含中文、字母、数字，长度 1–16 位');
+      return;
+    }
     if (password.length < 6 || password.length > 64) { setAuthError('密码长度需在 6–64 位之间'); return; }
     var btn = form.querySelector('button[type="submit"]');
     setAuthError('');
@@ -928,7 +951,7 @@
   /* ---------- 站长审核 ---------- */
   var pendingSeq = 0;
   function loadPendingCount() {
-    if (!state.user || state.user.role !== 'admin') return;
+    if (!hasSiteUI || !state.user || state.user.role !== 'admin') return;
     var seq = ++pendingSeq;
     Promise.all([
       rpc('api_admin_list', { p_token: state.token, p_status: 'pending' }),
@@ -1429,6 +1452,151 @@
     });
   }
 
+  /* ---------- 个人资料（头像上传 + 昵称 15 天一次） ---------- */
+  function fmtDateTime(iso) {
+    var d = (iso instanceof Date) ? iso : new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function nameCooldownInfo(user) {
+    var ts = user && user.display_name_updated_at ? Date.parse(user.display_name_updated_at) : NaN;
+    if (isNaN(ts)) return { can: true, next: null, days: 0 };
+    var next = ts + 15 * 24 * 3600 * 1000;
+    var now = Date.now();
+    if (now >= next) return { can: true, next: null, days: 0 };
+    return { can: false, next: new Date(next), days: Math.max(1, Math.ceil((next - now) / (24 * 3600 * 1000))) };
+  }
+
+  function populateProfile() {
+    var u = state.user;
+    if (!u) return;
+    var wrap = document.getElementById('profileAvatarPreview');
+    var img = document.getElementById('profileAvatarImg');
+    var fb = document.getElementById('profileAvatarFallback');
+    if (wrap && img && fb) {
+      if (typeof u.avatar === 'string' && /^data:image\/(png|jpeg|webp);base64,/i.test(u.avatar)) {
+        wrap.classList.add('has-image');
+        img.onload = function () { img.hidden = false; fb.hidden = true; };
+        img.onerror = function () { img.hidden = true; fb.hidden = false; };
+        img.hidden = false;
+        fb.hidden = true;
+        if (img.getAttribute('src') !== u.avatar) img.src = u.avatar;
+      } else {
+        wrap.classList.remove('has-image');
+        img.removeAttribute('src');
+        img.hidden = true;
+        fb.hidden = false;
+        fb.textContent = firstChar(u.display_name || u.username);
+      }
+    }
+    var un = document.getElementById('profileUsername');
+    if (un) un.textContent = u.username || '';
+    var input = document.getElementById('profileDisplayName');
+    if (input) input.value = u.display_name || '';
+    var clearBtn = document.getElementById('profileAvatarClear');
+    if (clearBtn) clearBtn.hidden = !(typeof u.avatar === 'string' && u.avatar);
+    var info = nameCooldownInfo(u);
+    var hint = document.getElementById('profileNameHint');
+    if (hint) {
+      hint.textContent = info.can
+        ? '昵称 15 天内只能修改一次，当前可以修改；只能包含中文、字母、数字（1–16 位）。'
+        : '昵称已修改过，下次可修改时间：' + fmtDateTime(info.next) + '（约 ' + info.days + ' 天后）；只能包含中文、字母、数字。';
+    }
+    var saveBtn = document.getElementById('profileNameSave');
+    if (input) input.disabled = !info.can;
+    if (saveBtn) saveBtn.disabled = !info.can;
+  }
+
+  function openProfile() {
+    if (!state.user) { openAuth('login'); return; }
+    rightFormError('profileError', '');
+    populateProfile();
+    openModal('profileModal');
+  }
+
+  function onProfileNameSubmit(e) {
+    e.preventDefault();
+    var u = state.user;
+    if (!u) { openAuth('login'); return; }
+    var info = nameCooldownInfo(u);
+    if (!info.can) {
+      rightFormError('profileError', '昵称 15 天内只能修改一次，下次可修改时间：' + fmtDateTime(info.next));
+      return;
+    }
+    var form = e.currentTarget;
+    var val = (form.elements.displayName.value || '').trim();
+    if (!/^[A-Za-z0-9\u4e00-\u9fa5]{1,16}$/.test(val)) {
+      rightFormError('profileError', '昵称只能包含中文、字母、数字，长度 1–16 位');
+      return;
+    }
+    if (val === (u.display_name || '')) {
+      rightFormError('profileError', '昵称没有变化，无需保存');
+      return;
+    }
+    var btn = document.getElementById('profileNameSave');
+    rightFormError('profileError', '');
+    setBusy(btn, true, '保存中…');
+    rpc('api_update_profile', { p_token: state.token, p_display_name: val }).then(function (res) {
+      if (res && res.ok) {
+        if (res.user) { state.user = res.user; updateAuthUI(); }
+        populateProfile();
+        toast('昵称已修改，15 天内不能再次修改', 'ok');
+        return;
+      }
+      if (res && res.error === 'unauthenticated') { sessionExpired(); return; }
+      if (res && res.error === 'name_cooldown') {
+        if (res.next_change_at) {
+          var nextMs = Date.parse(res.next_change_at);
+          if (!isNaN(nextMs)) state.user.display_name_updated_at = new Date(nextMs - 15 * 24 * 3600 * 1000).toISOString();
+        }
+        populateProfile();
+        rightFormError('profileError', '距离上次修改不足 15 天' + (res.next_change_at ? '，下次可修改时间：' + fmtDateTime(res.next_change_at) : ''));
+        return;
+      }
+      rightFormError('profileError', errText(res && res.error));
+    }).catch(function (err) {
+      rightFormError('profileError', cloudFailText(err));
+    }).then(function () {
+      if (btn) {
+        setBusy(btn, false);
+        if (state.user && !nameCooldownInfo(state.user).can) btn.disabled = true;
+      }
+    });
+  }
+
+  function avatarFileErrorText(err) {
+    var m = err && err.message;
+    if (m === 'too_big') return '图片太大了，请选择 2MB 以内的头像';
+    if (m === 'bad_type') return '请选择 PNG / JPG / WebP 图片作为头像';
+    if (m === 'too_large_after') return '头像压缩后仍然太大，请换一张更小的图片';
+    if (m === 'decode_fail') return '无法解析这张图片，请换一张 PNG / JPG / WebP 图片';
+    return '头像处理失败，请换一张图片重试';
+  }
+
+  function saveAvatar(dataUrl, clear) {
+    if (!state.user) { openAuth('login'); return; }
+    var btn = document.getElementById('profileAvatarBtn');
+    rightFormError('profileError', '');
+    setBusy(btn, true, clear ? '恢复中…' : '上传中…');
+    rpc('api_update_avatar', { p_token: state.token, p_avatar: clear ? null : dataUrl }).then(function (res) {
+      if (res && res.ok && res.user) {
+        state.user = res.user;
+        updateAuthUI();
+        populateProfile();
+        toast(clear ? '已恢复默认头像' : '头像已更新', 'ok');
+        return;
+      }
+      if (res && res.error === 'unauthenticated') { sessionExpired(); return; }
+      rightFormError('profileError', errText(res && res.error));
+    }).catch(function (err) {
+      rightFormError('profileError', cloudFailText(err));
+    }).then(function () {
+      setBusy(btn, false);
+    });
+  }
+
   /* ---------- 恢复登录态 ---------- */
   function restoreSession() {
     var t = readToken();
@@ -1459,6 +1627,7 @@
         else if (a === 'logout') doLogout();
         else if (a === 'review') openReview();
         else if (a === 'mysubs') openMySubs();
+        else if (a === 'profile') openProfile();
       });
     }
 
@@ -1557,7 +1726,43 @@
       if (!state.user || state.user.role !== 'admin') { closeModal('reviewModal'); return; }
       loadReviewList();
     });
+
+    /* 个人资料：头像上传 / 恢复默认 / 昵称修改 */
+    var profileForm = document.getElementById('profileNameForm');
+    if (profileForm) profileForm.addEventListener('submit', onProfileNameSubmit);
+
+    var avatarBtn = document.getElementById('profileAvatarBtn');
+    var avatarFile = document.getElementById('profileAvatarFile');
+    if (avatarBtn && avatarFile) {
+      avatarBtn.addEventListener('click', function () { avatarFile.click(); });
+      avatarFile.addEventListener('change', function () {
+        var f = avatarFile.files && avatarFile.files[0];
+        if (!f) return;
+        avatarFile.value = '';
+        prepareIconFile(f).then(function (dataUrl) {
+          saveAvatar(dataUrl, false);
+        }).catch(function (err) {
+          rightFormError('profileError', avatarFileErrorText(err));
+        });
+      });
+    }
+    var avatarClear = document.getElementById('profileAvatarClear');
+    if (avatarClear) avatarClear.addEventListener('click', function () { saveAvatar(null, true); });
   }
+
+  /* ---------- 供社区等页面复用的账号接口 ---------- */
+  window.GameWikiAuth = {
+    rpc: rpc,
+    toast: toast,
+    openAuth: openAuth,
+    getUser: function () { return state.user; },
+    getToken: function () { return state.token; },
+    onChange: function (fn) {
+      if (typeof fn !== 'function') return;
+      authChangeHandlers.push(fn);
+      try { fn(state.user); } catch (e) { /* ignore */ }
+    }
+  };
 
   /* ---------- 启动 ---------- */
   bindEvents();
@@ -1566,7 +1771,13 @@
   var transport = useBridge() ? ensureBridge() : initCloud();
   transport.then(function () {
     restoreSession();
-    loadApprovedSites();
+    if (hasSiteUI) {
+      loadApprovedSites();
+      /* 站长停留页面时也能及时看到新投稿/申诉的红底角标 */
+      setInterval(function () {
+        if (state.user && state.user.role === 'admin') loadPendingCount();
+      }, 30000);
+    }
   }).catch(function (err) {
     console.warn('[cloud] init failed:', err && err.message);
     updateAuthUI();

@@ -554,11 +554,12 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--pink);
-  color: #3A2229;
+  background: #E5484D;
+  color: #FFFFFF;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
+  box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.18);
 }
 
 .auth-badge[hidden] {
@@ -577,6 +578,24 @@
   background: #FFFFFF;
   font-size: 13px;
   color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.auth-user:hover {
+  border-color: var(--pink-deep);
+  box-shadow: 0 8px 16px -12px rgba(242, 147, 168, 0.8);
+}
+
+.auth-avatar {
+  overflow: hidden;
+}
+
+.auth-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .auth-avatar {
@@ -1522,5 +1541,304 @@ select.field-input {
     width: 40px;
     height: 40px;
     padding: 5px;
+  }
+}
+
+/* ==========================================================================
+   10. 个人资料（头像 / 昵称冷却）· 社区帖子 · 窄屏页头收紧
+   ========================================================================== */
+@media (max-width: 1020px) {
+  .site-header .header-inner {
+    gap: 8px;
+  }
+
+  .site-header .nav a {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  .auth-btn {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+
+  .auth-name {
+    max-width: 76px;
+  }
+}
+
+/* ---------- 个人资料 ---------- */
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 18px;
+  padding: 16px;
+  border: 1px dashed var(--pink-line);
+  border-radius: 18px;
+  background: var(--pink-mist);
+}
+
+.profile-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border: 1px solid var(--pink-line);
+  border-radius: 50%;
+  background: var(--pink-soft);
+  box-shadow: 0 0 0 4px #FFFFFF;
+}
+
+.profile-avatar img,
+.profile-avatar-fallback {
+  grid-area: 1 / 1;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--pink-deep);
+  line-height: 1;
+}
+
+.profile-avatar img[hidden],
+.profile-avatar-fallback[hidden] {
+  display: none !important;
+}
+
+.profile-avatar-side {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-username {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.profile-username strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#profileNameForm .field-input:disabled,
+#profileNameSave:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- 社区帖子 ---------- */
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+
+.board-toolbar h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.board-count {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.post-card {
+  padding: 20px 22px 22px;
+  border: 1px solid var(--pink-line);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.post-card:hover {
+  border-color: rgba(242, 147, 168, 0.5);
+  box-shadow: var(--shadow-lg);
+}
+
+.post-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid var(--pink-line);
+  border-radius: 50%;
+  background: var(--pink-soft);
+}
+
+.post-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post-avatar-fallback {
+  color: var(--pink-deep);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.post-author {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.post-author strong {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.post-author span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.post-actions {
+  position: relative;
+  margin-left: auto;
+}
+
+.post-more {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--pink-line);
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--ink-soft);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.post-more:hover {
+  background: var(--pink-soft);
+  border-color: var(--pink-deep);
+}
+
+.post-menu {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  z-index: 5;
+  min-width: 132px;
+  padding: 6px;
+  border: 1px solid var(--pink-line);
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 18px 36px -20px rgba(90, 40, 55, 0.45);
+}
+
+.post-menu[hidden] {
+  display: none;
+}
+
+.post-delete {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #A9445C;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.post-delete:hover {
+  background: #FFF1F4;
+}
+
+.post-delete.is-armed {
+  background: #A9445C;
+  color: #FFFFFF;
+}
+
+.post-title {
+  margin: 14px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.post-content {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .profile-top {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .profile-avatar {
+    width: 72px;
+    height: 72px;
+  }
+
+  .profile-avatar-fallback {
+    font-size: 28px;
+  }
+
+  .post-card {
+    padding: 16px 18px 18px;
   }
 }
