@@ -1,0 +1,416 @@
+/* ==========================================================================
+   首页 Hero 左侧「各大平台活动时间」面板 · 白粉主题
+   仅作用于首页新增的 .hero-events / .events-modal，不改动其它页面样式
+   ========================================================================== */
+
+/* ---------- 1. Hero 四栏布局（活动时间在最左、大字标题次之） ---------- */
+.hero-grid {
+  max-width: 1360px;
+  grid-template-columns:
+    minmax(248px, 0.78fr)
+    minmax(0, 1.25fr)
+    minmax(0, 0.72fr)
+    minmax(0, 0.68fr);
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.hero-events {
+  min-width: 0;
+  align-self: center;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--pink-line);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.hero-events:hover {
+  transform: translateY(-3px);
+  border-color: rgba(242, 147, 168, 0.55);
+  box-shadow: var(--shadow-lg);
+}
+
+.events-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--pink-line);
+}
+
+.events-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.events-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pink-deep);
+  box-shadow: 0 0 0 4px var(--pink-soft);
+}
+
+.events-ref {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: #B65D75;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.event-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 2px;
+  border-bottom: 1px dashed var(--pink-line);
+}
+
+.event-row:last-child {
+  border-bottom: 0;
+}
+
+.event-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.event-platform {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+.event-platform[data-platform="Epic Games"] { background: #C05F78; }
+.event-platform[data-platform="EA App"] { background: #E8778F; }
+.event-platform[data-platform="Ubisoft"] { background: #A14C66; }
+.event-platform[data-platform="GOG"] { background: #D26883; }
+
+.event-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.event-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 1px;
+}
+
+.event-status {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.event-status.is-active { color: #C05F78; }
+.event-status.is-upcoming { color: var(--pink-deep); }
+.event-status.is-ended { color: #B0A2A8; }
+
+.event-time {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.event-time:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.event-time.is-active {
+  font-weight: 800;
+  animation: event-rainbow 2.4s linear infinite;
+}
+
+.event-time.is-ended {
+  color: #B0A2A8;
+  font-weight: 500;
+}
+
+@keyframes event-rainbow {
+  0%   { color: #FF3D71; }
+  20%  { color: #FF9F1C; }
+  40%  { color: #D8A800; }
+  60%  { color: #00BFA6; }
+  80%  { color: #8B5CF6; }
+  100% { color: #FF3D71; }
+}
+
+.events-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--pink-line);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.events-all-btn {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid var(--pink-line);
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: #B65D75;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.events-all-btn:hover {
+  background: #FFE4EA;
+  border-color: var(--pink-deep);
+}
+
+/* ---------- 2. 详细时间弹窗 ---------- */
+.events-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(34, 28, 32, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s var(--ease), visibility 0.25s;
+}
+
+.events-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.events-modal-card {
+  width: 100%;
+  max-width: 780px;
+  max-height: min(82vh, 760px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--pink-line);
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 30px 60px -30px rgba(34, 28, 32, 0.45);
+  overflow: hidden;
+}
+
+.events-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--pink-line);
+  background: linear-gradient(160deg, #FFF3F6, #FFE4EA);
+}
+
+.events-modal-head h2 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.events-modal-head p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.events-modal-close {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--pink-line);
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.events-modal-close:hover {
+  background: var(--pink-soft);
+}
+
+.events-modal-body {
+  padding: 8px 24px 20px;
+  overflow-y: auto;
+}
+
+.events-detail-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--pink-line);
+}
+
+.events-detail-row:last-child {
+  border-bottom: 0;
+}
+
+.events-detail-name {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.events-detail-range {
+  display: inline-block;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.events-detail-range:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.events-detail-range.is-active {
+  font-weight: 800;
+  animation: event-rainbow 2.4s linear infinite;
+}
+
+.events-detail-range.is-ended {
+  color: #B0A2A8;
+}
+
+.events-detail-status {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.events-detail-status.is-active { color: #C05F78; }
+.events-detail-status.is-upcoming { color: var(--pink-deep); }
+
+/* ---------- 3. 响应式 ---------- */
+@media (max-width: 1200px) {
+  .hero-grid {
+    max-width: 1080px;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 28px;
+  }
+
+  .hero-events {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hero-copy {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .hero-art {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .hero-stats {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .hero-copy { order: 1; grid-column: auto; grid-row: auto; }
+  .hero-events { order: 2; grid-column: auto; grid-row: auto; }
+  .hero-stats { order: 3; grid-column: auto; grid-row: auto; }
+  .hero-art { order: 4; grid-column: auto; grid-row: auto; }
+}
+
+@media (max-width: 520px) {
+  .events-modal-head {
+    padding: 18px 18px 14px;
+  }
+
+  .events-modal-body {
+    padding: 8px 18px 18px;
+  }
+
+  .events-detail-row {
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+
+  .events-detail-range {
+    grid-column: 2;
+    white-space: normal;
+  }
+
+  .events-detail-status {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-time.is-active,
+  .events-detail-range.is-active {
+    animation: none;
+    color: #C05F78;
+  }
+}
