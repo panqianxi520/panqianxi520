@@ -10,7 +10,9 @@
   <meta name="theme-color" content="#FFC0CB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css?v=20261231">
+  <link rel="stylesheet" href="assets/css/events.css?v=20261226">
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/events.js?v=20261226" defer></script>
   <script src="assets/js/cloud-config.js?v=20261226" defer></script>
   <script src="assets/js/stats.js?v=20261231" defer></script>
 </head>
@@ -46,6 +48,18 @@
 
     <section class="hero">
       <div class="wrap hero-grid">
+        <aside class="hero-events reveal" id="heroEvents" aria-label="各大平台活动时间" title="点击卡片查看全部活动时间">
+          <div class="events-head">
+            <span class="events-title"><span class="events-dot" aria-hidden="true"></span>平台活动时间</span>
+            <span class="events-ref">仅供参考</span>
+          </div>
+          <div class="events-list" id="heroEventsList"></div>
+          <div class="events-foot">
+            <span>北京时间 · 点击时间前往平台</span>
+            <button class="events-all-btn" id="eventsAllBtn" type="button">查看全部</button>
+          </div>
+        </aside>
+
         <div class="hero-copy reveal">
           <p class="eyebrow">游戏知识 · 攻略 · 推荐</p>
           <h1>游戏的一切，<br><span class="mark">这里都有答案</span></h1>
@@ -294,6 +308,19 @@
   </footer>
 
   <button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+  <div class="events-modal" id="eventsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="各平台活动时间详情">
+    <div class="events-modal-card">
+      <div class="events-modal-head">
+        <div>
+          <h2>各平台活动时间详情</h2>
+          <p>北京时间（UTC+8）· 已按平台与活动名去重 · 仅供参考，各平台排期以官方公告为准 · 点击时间可前往对应平台网页</p>
+        </div>
+        <button class="events-modal-close" id="eventsModalClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="events-modal-body" id="eventsModalBody"></div>
+    </div>
+  </div>
 
 </body>
 </html>
